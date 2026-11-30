@@ -20,8 +20,7 @@ function Auth_Screen(){
     const navigate = useNavigate()
     const { user } = useContext(authContext) // Espera e recebe autorização do authContext
 
-    let isLoginPage = location.pathname === '/login'
-    if (isLoginPage) location.pathname = '/'
+    const isLoginPage = location.pathname === '/'
 
     useBodyClass('auth')
 

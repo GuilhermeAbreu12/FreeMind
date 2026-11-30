@@ -1,0 +1,26 @@
+.sectionTitleWithIcon{
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+  gap: 8px;
+}
+.sectionTitleWithIcon h2 {
+  margin: 0;
+}
+.summaryGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.fullWidthCard {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+/* Tablet e Desktop */
+@media (min-width: 769px) {
+  .summaryGrid {
+    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  }
+}

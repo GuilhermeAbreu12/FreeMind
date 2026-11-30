@@ -1,29 +1,34 @@
 import styles from './next-project.module.css'
+import { getNextProject, ConvertDate } from '../../../../mocks/utils/project-utils'
+import { PROJECTS } from '../../../../mocks/projects'
+
 function NextProject(){
-    const title = "Site E-commerce | YAHE Doces"
-    const projectEnterpriseName = "YAHEDoces.ltda"
-    const projectResponsiblePerson = "Gerente de negócios - Agenor"
-    const date = "17 de maio - Sexta-feira"
-    return (
-    <>
-        <section className={styles.nextProject}> {/* Seção de próximos projetos */}
+    // Convert month
+    let date;
+    const nextProject = getNextProject(PROJECTS)
+    nextProject ? date = ConvertDate(nextProject) : date;
+    
+    return (<>
+        {nextProject ? <section className={styles.nextProject}> {/* Seção de próximos projetos */}
             <div className={styles.cardBody}>
                 <p id={styles.projectTitle}>
-                    {title}
+                    {nextProject.Name}
                 </p>
                 <div className={styles.projectOwner}>
                     <p>
                         <span id={styles.projectEnterpriseName}>
-                            {projectEnterpriseName}
+                            {nextProject.Client}
                         </span>
-                        <span id={styles.projectResponsiblePerson}>| {projectResponsiblePerson}</span>
+                        <span id={styles.projectResponsiblePerson}>
+                            | {nextProject.Responsible}
+                        </span>
                     </p>
                 </div>
             </div>
             <div className={styles.cardFooter}>
-                <p id={styles.projectDate}>{date}</p>
+                <p id={styles.projectDate}>{date.day} de {date.month} - {date.dayOfWeek}</p>
             </div>
-        </section>
+        </section> : 'Não encontramos um próximo projeto.'}
     </>
     )
 }

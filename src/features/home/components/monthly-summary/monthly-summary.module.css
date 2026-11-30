@@ -7,7 +7,7 @@
 }
 #table {
     font-size: .8rem;
-    width: 190px;
+    width: auto;
     border-collapse: collapse;
     text-transform: uppercase;
 }

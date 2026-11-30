@@ -1,0 +1,94 @@
+
+.projectsCard {
+  background-color: #fff;
+  border: 1px solid #dce5f2;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cardHeader h2 {
+  font-size: 1.1rem;
+  color: #101936;
+  margin: 0;
+}
+
+.cardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1875ee;
+  color: white;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 1.5rem;
+}
+
+.projectsContent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+}
+
+.projectsCount,
+.projectsComparison {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.projectsCount strong {
+  font-size: 2.5rem;
+  color: #101936;
+  line-height: 1;
+}
+
+.projectsCount span,
+.projectsComparison span {
+  color: #71809d;
+  font-size: 0.9rem;
+}
+
+.projectsComparison {
+  align-items: center;
+  text-align: center;
+  border-left: 1px solid #dce5f2;
+  padding-left: 10px;
+}
+
+.projectsComparison svg {
+  font-size: 1.5rem;
+}
+
+.projectsComparison strong {
+  font-size: 1.5rem;
+}
+
+.positive {
+  color: #16a34a;
+}
+
+.negative {
+  color: #dc2626;
+}
+
+/* Tablet e Desktop */
+@media (min-width: 769px) {
+  .projectsCard {
+    padding: 20px;
+  }
+
+  .projectsContent {
+    gap: 20px;
+  }
+}

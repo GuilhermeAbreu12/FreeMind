@@ -1,0 +1,147 @@
+
+/* ==============================
+   Card
+============================== */
+
+.revenueCard {
+  background-color: #fff;
+  border: 1px solid #dce5f2;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+
+  container-name: revenue;
+}
+
+/* ==============================
+   Header
+============================== */
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cardHeader h2 {
+  font-size: 1.1rem;
+  color: #101936;
+  margin: 0;
+}
+
+.cardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1875ee;
+  color: white;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* ==============================
+   Revenue Content
+   Mobile First: 2 colunas
+============================== */
+
+.revenueContent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 0;
+}
+
+.revenueItem,
+.revenueComparison {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+/* Divisórias do layout de 2 colunas */
+.revenueItem:nth-child(even),
+.revenueComparison {
+  border-left: 1px solid #dce5f2;
+}
+
+/* ==============================
+   Revenue Items
+============================== */
+
+.revenueItem strong {
+  font-size: clamp(0.85rem, 4vw, 1.25rem);
+  color: #101936;
+  white-space: nowrap;
+}
+
+.revenueItem span,
+.revenueComparison span {
+  color: #71809d;
+  font-size: 0.9rem;
+}
+
+/* ==============================
+   Comparison
+============================== */
+
+.revenueComparison {
+  align-items: center;
+  text-align: center;
+}
+
+.revenueComparison svg {
+  font-size: 1.5rem;
+}
+
+.revenueComparison strong {
+  font-size: 1.35rem;
+}
+
+.positive {
+  color: #16a34a;
+}
+
+.negative {
+  color: #dc2626;
+}
+
+/* ==============================
+   Container Query
+   4 colunas quando houver espaço
+============================== */
+
+@container revenue (min-width: 760px) {
+  .revenueContent {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    align-items: center;
+  }
+
+  .revenueItem:not(:first-child),
+  .revenueComparison {
+    border-left: 1px solid #dce5f2;
+    padding-left: 20px;
+  }
+
+  .revenueItem:first-child {
+    padding-left: 0;
+  }
+}
+
+/* ==============================
+   Tablet e Desktop
+   Apenas ajustes visuais
+============================== */
+
+@media (min-width: 769px) {
+  .revenueCard {
+    padding: 20px;
+  }
+}

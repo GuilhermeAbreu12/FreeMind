@@ -1,6 +1,7 @@
 import styles from '../../../components/layout/modal/modal.module.css'
 import Button from '../../../components/ui/button/button'
 import Input from '../../../components/ui/input/input'
+import Field from '../../../components/ui/field/Field'
 import formStyles from '../../../components/layout/form/form.module.css'
 import { useState } from 'react'
 
@@ -18,21 +19,26 @@ function ModalEditClient({ client, onClose }){
                         label='Nome do cliente' 
                         className='simpleInput'
                         value={clientName}
+                        containerClass='containerEditClient'
                         onChange={(e) => {setClientName(e.target.value)}} />
-                    <Input 
-                        label='Tipo de cliente' 
-                        className='simpleInput' 
-                        value={clientType}
-                        onChange={(e) => {setClientType(e.target.value)}} />
+                    
+                    <Field label='Tipo de cliente' name='clientType'>
+                        <select name='clientType' value={clientType} onChange={(e) => {setClientType(e.target.value)}} required>
+                            <option value='pessoa-fisica'>Pessoa física</option>
+                            <option value='pessoa-juridica'>Pessoa jurídica</option>
+                        </select>
+                    </Field>
                     <Input 
                         label='E-mail principal'
                         className='simpleInput'
                         value={email}
+                        containerClass='containerEditClient'
                         onChange={(e) => {setEmail(e.target.value)}} />
                     <Input
                         label='Responsável'
                         className='simpleInput'
                         value={responsibleName}
+                        containerClass='containerEditClient'
                         onChange={(e) => {setResponsibleName(e.target.value)}} />
                     <div className={styles.containerBtn}>
                         <Button className={'secondaryBtn'} onClick={onClose}>Fechar</Button>

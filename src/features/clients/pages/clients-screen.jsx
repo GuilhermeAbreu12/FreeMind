@@ -24,7 +24,7 @@ function ClientsScreen(){
         <Main className='mainSideBetween'>
             <div className={mainStyles.nulo}></div>
             <div className={`${mainStyles.mainContent} ${mainStyles.mainContentOneElement}`}>
-                <h2 className='sectionTitle'>Seus clientes</h2>
+                <h1 className='sectionTitle'>Seus clientes</h1>
                 <div className={tableStyles.tableContainer}>
                     <table className={tableStyles.table}>
                         <thead>

@@ -24,6 +24,7 @@
 body {
   width: 100%;
   min-height: 100dvh;
+  padding-bottom: 20px;
   display: flex;
   flex-direction: column;
 
@@ -46,7 +47,15 @@ Link, a {
   text-decoration: none;
 }
 .sectionTitle {
+  text-align: center;
   margin: 2rem 0 .5rem;
   font-weight: 700;
   text-transform: uppercase;
+}
+.sectionSubtitle {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.smallIcons {
+  height: 25px;
 }

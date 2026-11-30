@@ -2,10 +2,8 @@
     display: flex;
     flex-direction: column;
     background-color: rgb(240, 239, 236);
-    width: max(30%, 400px);
-    max-width: 100%;
-    top: 0;
-    bottom: 0;
+    width: min(460px, 110%);
+    box-sizing: border-box;
 }
 .cardBody {
     padding: 1rem;

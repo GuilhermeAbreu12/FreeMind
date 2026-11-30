@@ -1,0 +1,339 @@
+
+/* ==============================
+   Card
+============================== */
+
+.rankingCard {
+  background-color: #fff;
+  border: 1px solid #dce5f2;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+
+  min-width: 0;
+}
+
+/* ==============================
+   Header
+============================== */
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cardHeader h2 {
+  font-size: 1.1rem;
+  color: #101936;
+  margin: 0;
+}
+
+.cardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1875ee;
+  color: white;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+/* ==============================
+   Table Wrapper
+============================== */
+
+.tableWrapper {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ==============================
+   Projects Table
+   Mobile First: cards
+============================== */
+
+.projectsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.projectsTable thead {
+  display: none;
+}
+
+.projectsTable tbody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.projectsTable tbody tr {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px 8px;
+  padding: 14px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.projectsTable td {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  color: #101936;
+  font-size: 0.9rem;
+}
+
+.projectsTable td::before {
+  content: attr(data-label);
+  color: #71809d;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Posição no ranking */
+
+.projectsTable td:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* Nome do projeto */
+
+.projectsTable td:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.projectName {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* Cliente e valor */
+
+.projectsTable td:nth-child(3) {
+  grid-column: 1;
+}
+
+.projectsTable td:nth-child(4) {
+  grid-column: 2;
+}
+
+.projectValue {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Status */
+
+.projectsTable td:nth-child(5) {
+  grid-column: 1 / -1;
+  align-items: flex-start;
+}
+
+/* ==============================
+   Status Badges
+============================== */
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.inProgress {
+  background-color: #e4efff;
+  color: #0754c7;
+}
+
+.inProgress .statusDot {
+  background-color: #1875ee;
+}
+
+.completed {
+  background-color: #e0f5e7;
+  color: #15803d;
+}
+
+.completed .statusDot {
+  background-color: #16a34a;
+}
+
+.paused {
+  background-color: #fff0df;
+  color: #c66a00;
+}
+
+.paused .statusDot {
+  background-color: #f59e0b;
+}
+
+.negotiation {
+  background-color: #eeeaff;
+  color: #6941c6;
+}
+
+.negotiation .statusDot {
+  background-color: #8b5cf6;
+}
+
+.defaultStatus {
+  background-color: #edf0f5;
+  color: #64748b;
+}
+
+.defaultStatus .statusDot {
+  background-color: #94a3b8;
+}
+
+/* ==============================
+   Empty State
+============================== */
+
+.emptyMessage {
+  color: #71809d;
+  text-align: center;
+  padding: 24px 10px;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* ==============================
+   Tablet e Desktop
+   Tabela tradicional
+============================== */
+
+@media (min-width: 700px) {
+  .rankingCard {
+    padding: 20px;
+  }
+
+  .projectsTable {
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .projectsTable thead {
+    display: table-header-group;
+  }
+
+  .projectsTable tbody {
+    display: table-row-group;
+  }
+
+  .projectsTable tr {
+    display: table-row;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .projectsTable th {
+    background-color: #edf2f9;
+    color: #101936;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: left;
+    padding: 9px 10px;
+  }
+
+  .projectsTable th:first-child {
+    width: 7%;
+  }
+
+  .projectsTable th:nth-child(2) {
+    width: 29%;
+  }
+
+  .projectsTable th:nth-child(3) {
+    width: 23%;
+  }
+
+  .projectsTable th:nth-child(4) {
+    width: 17%;
+  }
+
+  .projectsTable th:nth-child(5) {
+    width: 24%;
+  }
+
+  .projectsTable td {
+    display: table-cell;
+    padding: 9px 10px;
+    border-bottom: 1px solid #e5eaf1;
+    font-size: 0.9rem;
+    vertical-align: middle;
+  }
+
+  .projectsTable td::before {
+    display: none;
+  }
+
+  .projectsTable td:first-child {
+    font-weight: 600;
+  }
+
+  .projectsTable td:nth-child(2) {
+    font-weight: 500;
+  }
+
+  .projectsTable td:nth-child(3) {
+    overflow-wrap: anywhere;
+  }
+
+  .projectsTable td:nth-child(4) {
+    white-space: nowrap;
+  }
+
+  .projectsTable td:nth-child(5) {
+    align-items: flex-start;
+  }
+
+  .projectsTable tbody tr {
+    background-color: transparent;
+  }
+
+  .projectsTable tbody tr:hover {
+    background-color: #f8faff;
+  }
+}
+@media (min-width: 700px) {
+  .projectsTable tbody {
+    display: table-row-group;
+  }
+
+  .projectsTable tbody tr {
+    display: table-row;
+    border: none;
+    padding: 0;
+  }
+
+}

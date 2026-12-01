@@ -23,7 +23,7 @@ function ProjectsScreen(){
         <Main className="mainSideBetween">
             <div className={`${mainStyles.mainContent} ${mainStyles.mainContentOneElement}`}>
                 <Link to='/createProject' className={buttonStyles.primaryBtn}>Criar novo projeto</Link>
-                <h2 className="sectionTitle">Seus projetos</h2>
+                <h1 className="sectionTitle">Seus projetos</h1>
                 <div className={tableStyles.tableContainer}>
                     <table className={tableStyles.table}>
                         <thead>

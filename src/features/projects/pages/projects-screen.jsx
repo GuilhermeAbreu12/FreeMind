@@ -5,7 +5,7 @@ import Field from "../../../components/ui/field/Field";
 import Button from "../../../components/ui/button/button";
 import ModalEditProject from '../components/modal-edit-project';
 import { PROJECTS } from "../../../mocks/projects";
-
+import { ConvertDate } from "../../../mocks/utils/project-utils";
 import { Link } from 'react-router-dom'
 import { FiEdit3 } from "react-icons/fi";
 import { useState } from "react";
@@ -38,29 +38,38 @@ function ProjectsScreen(){
                             </tr>
                         </thead>
                         <tbody className={tableStyles.tbody}>
-                            {PROJECTS.map((project) => (
-                                <tr className={tableStyles.tr} tabIndex={0}>
-                                    <td className={tableStyles.td}>{project.Name}</td>
-                                    <td className={tableStyles.td}>{project.Client}</td>
-                                    <td className={tableStyles.td}>{project.Type}</td>
-                                    <td className={tableStyles.td}>{project.Status}</td>
-                                    <td className={tableStyles.td}>{project.Deadline}</td>
-                                    <td className={tableStyles.td}>
-                                        <Field name='projectDescription'>
-                                            <textarea name="projectDescription" rows='1' value={project.Description} disabled  />
-                                        </Field>
-                                    </td>
-                                    <td className={tableStyles.td}>
-                                        <Button className={'btnEdit'} 
-                                            onClick={() => {
-                                                setModalStatus(true), 
-                                                setSelectedProject(project)
-                                            }}>
-                                            <FiEdit3 className={tableStyles.btnEditIcon}/>
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))}
+                            {PROJECTS.map((project) => {
+                                const deadline = ConvertDate(project);
+                                return (
+                                    <tr key={project.Id} className={tableStyles.tr} tabIndex={0}>
+                                        <td className={tableStyles.td}>{project.Name}</td>
+                                        <td className={tableStyles.td}>{project.Client}</td>
+                                        <td className={tableStyles.td}>{project.Type}</td>
+                                        <td className={tableStyles.td}>{project.Status}</td>
+                                        <td className={tableStyles.td}>
+                                        {
+                                            `${deadline.day}`+
+                                            `/${String(deadline.unconvertedMonth).padStart(2, '0')}`+
+                                            `/${deadline.year}`
+                                        }
+                                        </td>
+                                        <td className={tableStyles.td}>
+                                            <Field name='projectDescription'>
+                                                <textarea name="projectDescription" rows='1' value={project.Description} disabled  />
+                                            </Field>
+                                        </td>
+                                        <td className={tableStyles.td}>
+                                            <Button className={'btnEdit'} 
+                                                onClick={() => {
+                                                    setModalStatus(true), 
+                                                    setSelectedProject(project)
+                                                }}>
+                                                <FiEdit3 className={tableStyles.btnEditIcon}/>
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                )
+                            })}
                         </tbody>
                     </table>
                     {modalStatus && <ModalEditProject project={selectedProject} onClose={() => setModalStatus(false)} />}

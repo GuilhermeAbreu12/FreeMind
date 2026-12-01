@@ -18,15 +18,15 @@ function ModalEditProject({ project, onClose }){
                 <h3>Editar projeto</h3>
                 <form className={`${formStyles.defaultForm} ${formStyles.bottomMargin}`}>
                     <Input 
+                        name='projectName'
                         label='Nome do projeto' 
                         className='simpleInput'
-                        name='projectName'
                         value={projectName}
                         onChange={(e) => {setProjectName(e.target.value)}} />
                     <Input 
+                        name='clientName' 
                         label='Nome do cliente' 
                         className='simpleInput'
-                        name='clientName' 
                         value={clientName}
                         onChange={(e) => {setClientName(e.target.value)}} />
                     <Field label='Tipo de projeto' name='projectType'>
@@ -52,12 +52,14 @@ function ModalEditProject({ project, onClose }){
                     </Field>
 
                     <Input 
+                        name='projectDeadline'
                         label='Prazo final'
                         type='date'
                         className='simpleInput'
                         value={projectDeadline}
                         onChange={(e) => {setProjectDeadline(e.target.value)}} />
                     <Input
+                        name='description'
                         label='Descrição do projeto'
                         className='simpleInput'
                         value={description}
@@ -72,4 +74,4 @@ function ModalEditProject({ project, onClose }){
         </div>
     </>)    
 }
-export default ModalEditProject
+export default ModalEditProject;

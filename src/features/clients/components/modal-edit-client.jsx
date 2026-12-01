@@ -16,11 +16,12 @@ function ModalEditClient({ client, onClose }){
                 <h3>Editar cliente</h3>
                 <form className={`${formStyles.defaultForm} ${formStyles.bottomMargin}`}>
                     <Input 
+                        name='clientName'
                         label='Nome do cliente' 
                         className='simpleInput'
                         value={clientName}
-                        containerClass='containerEditClient'
-                        onChange={(e) => {setClientName(e.target.value)}} />
+                        onChange={(e) => {setClientName(e.target.value)}} 
+                    />
                     
                     <Field label='Tipo de cliente' name='clientType'>
                         <select name='clientType' value={clientType} onChange={(e) => {setClientType(e.target.value)}} required>
@@ -29,17 +30,19 @@ function ModalEditClient({ client, onClose }){
                         </select>
                     </Field>
                     <Input 
+                        name='email'
                         label='E-mail principal'
                         className='simpleInput'
                         value={email}
-                        containerClass='containerEditClient'
-                        onChange={(e) => {setEmail(e.target.value)}} />
+                        onChange={(e) => {setEmail(e.target.value)}} 
+                    />
                     <Input
+                        name='responsibleName'
                         label='Responsável'
                         className='simpleInput'
                         value={responsibleName}
-                        containerClass='containerEditClient'
-                        onChange={(e) => {setResponsibleName(e.target.value)}} />
+                        onChange={(e) => {setResponsibleName(e.target.value)}} 
+                    />
                     <div className={styles.containerBtn}>
                         <Button className={'secondaryBtn'} onClick={onClose}>Fechar</Button>
                         <Button className={'primaryBtn'}>Salvar</Button>
@@ -48,6 +51,5 @@ function ModalEditClient({ client, onClose }){
             </div>
         </div>
     </>)
-    
 }
-export default ModalEditClient
+export default ModalEditClient;

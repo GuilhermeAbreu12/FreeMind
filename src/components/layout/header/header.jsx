@@ -21,10 +21,10 @@ function Header(){
     return(
         <>
         <header id={styles.header}>
-            <img src={bellIcon} className={styles.icons} alt="Ícone de notificações" />
+            <img src={bellIcon} className='smallIcons' alt="Ícone de notificações" />
             <p id={styles.username}>{username}</p>
             <div>
-                <img src={accountIcon} className={styles.icons} onClick={toggleVisibilityAccountOptions} alt="Ícone de conta" />
+                <img src={accountIcon} className='smallIcons' onClick={toggleVisibilityAccountOptions} alt="Ícone de conta" />
                 <div id={styles.accountOptions} className={accountOptionsState ? `${styles.visible}` : ''}>
                     <ul>
                         <li onClick={logout} id={styles.logoutButton}>logout</li>

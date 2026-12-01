@@ -12,9 +12,7 @@
 #username {
     font-weight: 500;
 }
-.icons {
-    height: 25px;
-}
+
 #accountOptions.visible {
     display: flex;
 }

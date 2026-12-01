@@ -24,6 +24,11 @@
 .modalEdit {
     padding:1rem;
     width: fit-content;
+    & label {
+        color: #334155;
+        font-size: 0.88rem;
+        font-weight: 700;
+    }
 }
 .modal h3 {
     padding: 0 0 1rem;

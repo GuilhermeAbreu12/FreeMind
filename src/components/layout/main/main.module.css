@@ -5,10 +5,19 @@
     display: grid;
     /*padding: 0 10px 0 20px;*/
 }
-.mainSideBetween{
-    grid-template-columns: 1fr minmax(0,auto) 1fr;
+.mainSideBetween {
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
 }
 
+.mainSpaceAround{
+    margin: 0 10%;
+    width: auto;
+    & div.mainContent {
+        justify-content: start;
+        grid-column: auto;
+        grid-row: auto;
+    }
+}
 .mainContent {
     display: flex;
     grid-column: 2;
@@ -21,10 +30,12 @@
 .mainContentOneElement{
     grid-row: 1;
 }
+
 @media (min-width: 640px){
     .mainContent {
         display: flex;
         grid-column: 2;
+        min-width: 0;
     }
     .mainSideBetween{
         grid-template-columns: 1fr minmax(0,auto) 1fr;

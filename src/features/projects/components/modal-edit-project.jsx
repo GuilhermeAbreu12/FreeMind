@@ -20,26 +20,17 @@ function ModalEditProject({ project, onClose }){
                     <Input 
                         label='Nome do projeto' 
                         className='simpleInput'
+                        name='projectName'
                         value={projectName}
                         onChange={(e) => {setProjectName(e.target.value)}} />
                     <Input 
                         label='Nome do cliente' 
-                        className='simpleInput' 
+                        className='simpleInput'
+                        name='clientName' 
                         value={clientName}
                         onChange={(e) => {setClientName(e.target.value)}} />
                     <Field label='Tipo de projeto' name='projectType'>
-                        <select name='projectType' value={projectType} onChange={(e) => {setProjectType(e.target.value)}} required>
-                            <option value='pessoa-fisica'>Pessoa física</option>
-                            <option value='pessoa-juridica'>Pessoa jurídica</option>
-                        </select>
-                    </Field>
-                    {/*<Input 
-                        label='Tipo do projeto'
-                        className='simpleInput'
-                        value={projectType}
-                        onChange={(e) => {setProjectType(e.target.value)}} /> */}
-                    <Field label='Status do projeto' name='projectStatus'>
-                        <select name="projectStatus" value={projectStatus} onChange={(e) => {setProjectStatus(e.target.value)}} required>
+                        <select name='projectType' value={projectType} onChange={(e) => setProjectType(e.target.value)} required>
                             <option value='site-institucional'>Site institucional</option>
                             <option value='e-commerce'>E-commerce</option>
                             <option value='sistema-web'>Sistema web</option>
@@ -50,11 +41,16 @@ function ModalEditProject({ project, onClose }){
                         </select>
                     </Field>
 
-                    {/*<Input 
-                        label='Status do projeto'
-                        className='simpleInput'
-                        value={projectStatus}
-                        onChange={(e) => {setProjectStatus(e.target.value)}} /> */}
+                    <Field label='Status do projeto' name='projectStatus'>
+                        <select name='projectStatus' value={projectStatus} onChange={(e) => setProjectStatus(e.target.value)} required>
+                            <option value='em-negociacao'>Em negociação</option>
+                            <option value='em-desenvolvimento'>Em desenvolvimento</option>
+                            <option value='pausado'>Pausado</option>
+                            <option value='finalizado'>Finalizado</option>
+                            <option value='cancelado'>Cancelado</option>
+                        </select>
+                    </Field>
+
                     <Input 
                         label='Prazo final'
                         type='date'

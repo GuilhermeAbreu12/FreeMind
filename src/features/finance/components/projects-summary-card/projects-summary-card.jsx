@@ -8,18 +8,14 @@ import styles from "./projects-summary-card.module.css";
 
 function ProjectsSummaryCard({
   projectsCount = 0,
-  percentageChange = 0
+  percentageChange = null
 }) {
-  const isPositive = percentageChange >= 0;
-
+  const hasComparison = percentageChange !== null;
+  const isPositive = hasComparison && percentageChange >= 0;
+  
   return (
     <section className={styles.projectsCard}>
       <div className={styles.cardHeader}>
-        {/*
-        <span className={styles.cardIcon}>
-          <FiBriefcase />
-        </span>*/}
-
         <h2>Projetos atuais</h2>
       </div>
 
@@ -29,17 +25,27 @@ function ProjectsSummaryCard({
           <span>projetos</span>
         </div>
 
-        <div
-          className={`${styles.projectsComparison} ${
-            isPositive ? styles.positive : styles.negative
-          }`}
-        >
-          {isPositive ? <FiTrendingUp /> : <FiTrendingDown />}
+        <div className={`
+          ${styles.projectsComparison} 
+          ${hasComparison
+            ? isPositive
+              ? styles.positive
+              : styles.negative
+            : ""
+          }`
+        }>
+          {hasComparison ? (
+            <>
+              {isPositive ? <FiTrendingUp /> : <FiTrendingDown />}
 
-          <strong>
-            {isPositive ? "+" : ""}
-            {percentageChange.toLocaleString("pt-BR")}%
-          </strong>
+              <strong>
+                {isPositive ? "+" : ""}
+                {percentageChange.toLocaleString("pt-BR")}%
+              </strong>
+            </>
+          ) : (
+            <strong>Sem comparação</strong>
+          )}
 
           <span>vs. mês anterior</span>
         </div>

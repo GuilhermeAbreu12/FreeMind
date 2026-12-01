@@ -10,10 +10,11 @@ import styles from "./revenue-card.module.css";
 function RevenueCard({
   received = 0,
   forecast = 0,
-  percentageChange = 0
+  percentageChange = null
 }) {
   const total = received + forecast;
-  const isPositive = percentageChange >= 0;
+  const hasComparison = percentageChange !== null;
+  const isPositive = hasComparison && percentageChange >= 0;
 
   const formatCurrency = (value) =>
     value.toLocaleString("pt-BR", {
@@ -48,18 +49,27 @@ function RevenueCard({
           <span>Total</span>
         </div>
 
-        <div
-          className={`${styles.revenueComparison} ${
-            isPositive ? styles.positive : styles.negative
-          }`}
-        >
-          {isPositive ? <FiTrendingUp /> : <FiTrendingDown />}
+        <div className={`
+          ${styles.revenueComparison} 
+          ${hasComparison
+            ? isPositive
+              ? styles.positive
+              : styles.negative
+            : ""
+          }`
+        }>
+          {hasComparison ? (
+            <>
+              {isPositive ? <FiTrendingUp /> : <FiTrendingDown />}
 
-          <strong>
-            {isPositive ? "+" : ""}
-            {percentageChange.toLocaleString("pt-BR")}%
-          </strong>
-
+              <strong>
+                {isPositive ? "+" : ""}
+                {percentageChange.toLocaleString("pt-BR")}%
+              </strong>
+            </>
+          ) : (
+            <strong>Sem comparação</strong>
+          )}
           <span>vs. mês anterior</span>
         </div>
       </div>

@@ -231,9 +231,7 @@ export function getMonthlyGrowth(current, previous) {
             return currentValue === 0 ? 0 : null;
         }
 
-        return (
-            ((currentValue - previousValue) / previousValue) * 100
-        );
+        return ((currentValue - previousValue) / previousValue) * 100;
     };
 
     return {

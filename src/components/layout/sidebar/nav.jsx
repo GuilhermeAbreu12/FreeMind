@@ -6,10 +6,10 @@ function Nav(){
     const items = [
         {nome: 'Início', link: '/home'},
         {nome: 'Clientes', link: '/clients'},
-        {nome: 'Finanças', link: '#'}, 
+        {nome: 'Finanças', link: '/finance'}, 
         {nome: 'Projetos', link: '/projects'}, 
         {nome: 'Cronograma', link: '/timeline'}, 
-        {nome: 'Config. de projetos', link: '#'}, 
+        {nome: 'Config. de projetos', link: '/projectsettings'}, 
         {nome: 'Config. do Free', link: '#'}
     ]
 

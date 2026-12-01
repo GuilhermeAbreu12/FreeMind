@@ -31,12 +31,6 @@
     gap: 0.4rem;
 }
 
-.containerNewProject label {
-    color: #334155;
-    font-size: 0.88rem;
-    font-weight: 700;
-}
-
 .inputNewProject {
     width: 100%;
     min-height: 2.6rem;
@@ -56,10 +50,21 @@
 }
 
 .simpleInput {
-    border: 1px solid gainsboro;
-    border-radius: 4px;
-    padding: 4px;
-    width: 100%;
-    color: gray;
     transition: .7s;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.2rem 0.75rem;
+    color: #172033;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+    outline: none;
+}
+
+.simpleInput:focus {
+    border-color: #4060a8;
+}
+.projectName {
+    color: blue;
 }

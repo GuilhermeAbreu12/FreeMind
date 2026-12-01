@@ -8,4 +8,4 @@ function Field({ label, name, fullWidth = false, children }){
     )
 }
 
-export default Field
+export default Field;

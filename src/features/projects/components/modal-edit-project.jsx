@@ -5,7 +5,7 @@ import formStyles from '../../../components/layout/form/form.module.css'
 import { useState } from 'react'
 import Field from '../../../components/ui/field/Field'
 
-function ModalEditClient({ project, onClose }){
+function ModalEditProject({ project, onClose }){
     const [projectName, setProjectName ] = useState(project.Name)
     const [clientName, setClientName ] = useState(project.Client)
     const [projectType, setProjectType ] = useState(project.Type)
@@ -74,7 +74,6 @@ function ModalEditClient({ project, onClose }){
                 </form>
             </div>
         </div>
-    </>)
-    
+    </>)    
 }
-export default ModalEditClient
+export default ModalEditProject

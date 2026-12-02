@@ -5,10 +5,12 @@ function Input({
     name = '',
     title = '',
     label = '',
+    placeholder = '',
     value = '',
     autoComplete = 'text',
     onChange,
-    containerClass = ''
+    containerClass = '',
+    required = false
 }) {
     return (
         <div className={styles[containerClass]}>
@@ -19,11 +21,12 @@ function Input({
                 type={type}
                 id={name}
                 name={name}
+                placeholder={placeholder}
                 title={title}
                 value={value}
                 autoComplete={autoComplete}
                 onChange={onChange}
-                required
+                required={required}
             />
         </div>
     )

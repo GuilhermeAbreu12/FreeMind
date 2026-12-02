@@ -8,7 +8,7 @@ import HomeScreen from './features/home/pages/home-screen/home-screen'
 import ProjectsScreen from './features/projects/pages/projects-screen'
 import NewProjectScreen from './features/projects/pages/new-project-screen'
 import ClientsScreen from './features/clients/pages/clients-screen'
-import TimelineScreen from './features/timeline/timeline-screen'
+import TimelineScreen from './features/timeline/pages/timeline-screen'
 import FinanceScreen from './features/finance/pages/finance-screen'
 import ProjectSettingsScreen from './features/settings/pages/project-settings-screen'
 

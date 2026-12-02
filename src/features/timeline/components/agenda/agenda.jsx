@@ -4,13 +4,13 @@ import dayjs from 'dayjs'
 import isBetween from 'dayjs/plugin/isBetween'
 
 import moment from 'moment'
-import DefaultEvents from '../../../mocks/events'
-import EventModal from './modal-editing-event'
+import DefaultEvents from '../../../../mocks/events'
+import EventModal from '../modal-editing-event/modal-editing-event'
 import { Calendar, momentLocalizer } from 'react-big-calendar'
 import { useState, cloneElement } from 'react'
 
 import styles from './agenda.module.css'
-import '../../../styles/calendar.css'
+import '../../styles/calendar.css'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 
@@ -80,7 +80,6 @@ function Agenda(){
     }
 
     const handleDateSelect = ({ start, end, slots }) => {
-        console.log(start.getDate())
         setIsDateInfoOpen(true)
 
         const eventsThisDay = events.filter((event) => {
@@ -116,8 +115,7 @@ function Agenda(){
                     events = {selectedEvents}
                     onClose = {handleEventClose}
                 />
-            )}
-            
+            )}           
         </div>
     </>)
 }

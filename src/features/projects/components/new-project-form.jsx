@@ -1,8 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useFeatures } from '../../../hooks/use-features'
+import { useTechnologies } from '../../../hooks/use-technologies'
 import { IMaskInput } from 'react-imask'
 import styles from '../styles/projects.module.css'
 import Input from '../../../components/ui/input/input'
 import Field from '../../../components/ui/field/Field'
+import TagInput from '../../../components/ui/tag-input/tag-input';
+import { calculateSuggestedPrice } from '../../../mocks/utils/price-utils'
 
 const initialFormData = {
     projectName: '',
@@ -14,9 +18,9 @@ const initialFormData = {
     clientEmail: '',
     clientPhone: '',
     projectOwner: '',
-    mainFeatures: '',
-    excludedScope: '',
-    plannedTechnologies: '',
+    mainFeatures: [],
+    excludedScope: [],
+    plannedTechnologies: [],
     startDate: '',
     deliveryDate: '',
     milestones: '',
@@ -30,6 +34,7 @@ const initialFormData = {
     contractSignDate: '',
     legalNotes: '',
     communicationChannel: 'whatsapp',
+    communicationContact: '',
     importantDecisions: '',
     scopeChanges: '',
     hasSupport: 'nao',
@@ -43,6 +48,10 @@ const initialFormData = {
 
 function NewProjectForm(){
     const [formData, setFormData] = useState(initialFormData)
+    const { features: availableFeatures } = useFeatures();
+    const { technologies: availableTechnologies } = useTechnologies();
+
+    const suggestedPrice = calculateSuggestedPrice(formData.mainFeatures)
 
     function handleChange(event){
         const { name, value, files, type } = event.target
@@ -64,6 +73,21 @@ function NewProjectForm(){
         console.log('Novo projeto:', formData)
     }
 
+    useEffect(() => {
+        if (formData.communicationChannel === 'whatsapp') {
+            setFormData(currentData => ({
+                ...currentData,
+                communicationContact: currentData.clientPhone
+            }))
+        }
+        else if (formData.communicationChannel === 'email'){
+            setFormData(currentData => ({
+                ...currentData,
+                communicationContact: currentData.clientEmail
+            }))
+        }
+    }, [formData.communicationChannel, formData.clientPhone, formData.clientEmail])
+
     return(
         <form onSubmit={handleSubmit} className={styles.projectsForm}>
             <header className={styles.formHeader}>
@@ -74,8 +98,8 @@ function NewProjectForm(){
             <section className={styles.formSection}>
                 <h2>Identificação</h2>
                 <div className={styles.formGrid}>
-                    <Input className='inputNewProject' containerClass='containerNewProject' name='projectName' label='Nome do projeto' title='Nome do projeto' value={formData.projectName} onChange={handleChange} />
-                    <Field label='Tipo de projeto' name='projectType'>
+                    <Input className='inputNewProject' containerClass='containerNewProject' name='projectName' label='Nome do projeto *' title='Nome do projeto' value={formData.projectName} onChange={handleChange} required/>
+                    <Field label='Tipo de projeto *' name='projectType'>
                         <select name='projectType' value={formData.projectType} onChange={handleChange} required>
                             <option value='site-institucional'>Site institucional</option>
                             <option value='e-commerce'>E-commerce</option>
@@ -86,7 +110,7 @@ function NewProjectForm(){
                             <option value='outro'>Outro</option>
                         </select>
                     </Field>
-                    <Field label='Status atual' name='projectStatus'>
+                    <Field label='Status atual *' name='projectStatus'>
                         <select name='projectStatus' value={formData.projectStatus} onChange={handleChange} required>
                             <option value='negociacao'>Em negociação</option>
                             <option value='planejamento'>Planejamento</option>
@@ -96,7 +120,7 @@ function NewProjectForm(){
                             <option value='finalizado'>Finalizado</option>
                         </select>
                     </Field>
-                    <Field label='Descrição curta do projeto' name='projectDescription' fullWidth>
+                    <Field label='Descrição curta do projeto *' name='projectDescription' fullWidth>
                         <textarea name='projectDescription' value={formData.projectDescription} onChange={handleChange} rows='4' placeholder='O que é, para que serve e qual problema resolve.' required />
                     </Field>
                 </div>
@@ -105,8 +129,8 @@ function NewProjectForm(){
             <section className={styles.formSection}>
                 <h2>Cliente</h2>
                 <div className={styles.formGrid}>
-                    <Input className='inputNewProject' containerClass='containerNewProject' name='clientName' label='Nome do cliente ou empresa' title='Nome do cliente ou empresa' value={formData.clientName} onChange={handleChange} />
-                    <Field label='Tipo de cliente' name='clientType'>
+                    <Input className='inputNewProject' containerClass='containerNewProject' name='clientName' label='Nome do cliente ou empresa *' title='Nome do cliente ou empresa' value={formData.clientName} onChange={handleChange} required />
+                    <Field label='Tipo de cliente *' name='clientType'>
                         <select name='clientType' value={formData.clientType} onChange={handleChange} required>
                             <option value='pessoa-fisica'>Pessoa física</option>
                             <option value='pessoa-juridica'>Pessoa jurídica</option>
@@ -126,7 +150,6 @@ function NewProjectForm(){
                             }}
                             placeholder='(14) 99999-9999'
                             type='tel'
-                            required
                         />
                     </Field>
                     <Field label='Responsável pelo projeto' name='projectOwner' fullWidth>
@@ -139,13 +162,43 @@ function NewProjectForm(){
                 <h2>Escopo</h2>
                 <div className={styles.formGrid}>
                     <Field label='Funcionalidades principais' name='mainFeatures' fullWidth>
-                        <textarea name='mainFeatures' value={formData.mainFeatures} onChange={handleChange} rows='4' placeholder='Liste as entregas principais do projeto.' required />
+                        <TagInput
+                            options={availableFeatures}
+                            value={formData.mainFeatures}
+                            onChange={features =>
+                                setFormData(currentData => ({
+                                    ...currentData,
+                                    mainFeatures: features
+                                }))
+                            }
+                        />
                     </Field>
                     <Field label='O que não está incluso' name='excludedScope' fullWidth>
-                        <textarea name='excludedScope' value={formData.excludedScope} onChange={handleChange} rows='3' placeholder='Ex: hospedagem, copy, suporte contínuo, integrações futuras.' required />
+                        <TagInput
+                            value={formData.excludedScope}
+                            showPrices={false}
+                            placeholder='Lista de prevenção...'
+                            onChange={excluded =>
+                                setFormData(currentData => ({
+                                    ...currentData,
+                                    excludedScope: excluded
+                                }))
+                            }
+                        />
                     </Field>
                     <Field label='Tecnologias previstas' name='plannedTechnologies' fullWidth>
-                        <input name='plannedTechnologies' value={formData.plannedTechnologies} onChange={handleChange} placeholder='React, Node, Supabase, Flutter...' />
+                        <TagInput
+                            options={availableTechnologies}
+                            value={formData.plannedTechnologies}
+                            showPrices={false}
+                            placeholder='React, Node, Supabase, Flutter...' 
+                            onChange={planned =>
+                                setFormData(currentData => ({
+                                    ...currentData,
+                                    plannedTechnologies: planned
+                                }))
+                            }
+                        />
                     </Field>
                 </div>
             </section>
@@ -164,8 +217,28 @@ function NewProjectForm(){
             <section className={styles.formSection}>
                 <h2>Financeiro</h2>
                 <div className={styles.formGrid}>
-                    <Input type='number' className='inputNewProject' containerClass='containerNewProject' name='totalValue' label='Valor total do projeto' title='Valor total do projeto' value={formData.totalValue} onChange={handleChange} />
-                    <Field label='Forma de cobrança' name='billingType'>
+                    <Field label='Valor total do projeto *' name='totalValue' required>
+                        <IMaskInput 
+                            mask={Number}
+                            scale={2}
+                            radix=','
+                            thousandsSeparator='.'
+                            padFractionalZeros
+                            normalizeZeros
+                            mapToRadix={['.']}
+                            name='totalValue'
+                            title='Valor total do projeto' 
+                            placeholder={`sugestão: R$ ${suggestedPrice.toFixed(2)}`} 
+                            value={formData.totalValue} 
+                            onAccept={(value) => {
+                                setFormData((currentData) => ({
+                                    ...currentData,
+                                    totalValue: value
+                                }))
+                            }}
+                        />
+                    </Field>
+                    <Field label='Forma de cobrança *' name='billingType'>
                         <select name='billingType' value={formData.billingType} onChange={handleChange} required>
                             <option value='preco-fechado'>Preço fechado</option>
                             <option value='por-hora'>Por hora</option>
@@ -173,7 +246,7 @@ function NewProjectForm(){
                             <option value='por-dia'>Por dia</option>
                         </select>
                     </Field>
-                    <Field label='Forma de pagamento' name='paymentMethod'>
+                    <Field label='Forma de pagamento *' name='paymentMethod'>
                         <select name='paymentMethod' value={formData.paymentMethod} onChange={handleChange} required>
                             <option value='pix'>Pix</option>
                             <option value='boleto'>Boleto</option>
@@ -188,7 +261,7 @@ function NewProjectForm(){
                     <Field label='Datas de pagamento' name='paymentDates' fullWidth>
                         <textarea name='paymentDates' value={formData.paymentDates} onChange={handleChange} rows='2' placeholder='Sinal, parcelas e vencimentos combinados.' />
                     </Field>
-                    <Field label='Status dos pagamentos' name='paymentStatus'>
+                    <Field label='Status dos pagamentos *' name='paymentStatus'>
                         <select name='paymentStatus' value={formData.paymentStatus} onChange={handleChange} required>
                             <option value='pendente'>Pendente</option>
                             <option value='aguardando-sinal'>Aguardando sinal</option>
@@ -218,14 +291,19 @@ function NewProjectForm(){
             <section className={styles.formSection}>
                 <h2>Comunicação</h2>
                 <div className={styles.formGrid}>
-                    <Field label='Canal principal' name='communicationChannel'>
+                    <Field label='Canal principal *' name='communicationChannel'>
                         <select name='communicationChannel' value={formData.communicationChannel} onChange={handleChange} required>
                             <option value='whatsapp'>WhatsApp</option>
+                            <option value='instagram'>Instagram</option>
                             <option value='email'>E-mail</option>
                             <option value='discord'>Discord</option>
                             <option value='slack'>Slack</option>
                             <option value='reuniao'>Reuniões</option>
+                            <option value='outro'>Outro</option>
                         </select>
+                    </Field>
+                    <Field label='Contato do canal' name='communicationContact'>
+                        <Input name='communicationContact' value={formData.communicationContact} onChange={handleChange} placeholder='Ex: @cliente02' />
                     </Field>
                     <Field label='Registro de decisões importantes' name='importantDecisions' fullWidth>
                         <textarea name='importantDecisions' value={formData.importantDecisions} onChange={handleChange} rows='3' placeholder='Principais decisões e aprovações já combinadas.' />
@@ -246,7 +324,7 @@ function NewProjectForm(){
                         </select>
                     </Field>
                     <Field label='Período de garantia' name='warrantyPeriod'>
-                        <input name='warrantyPeriod' value={formData.warrantyPeriod} onChange={handleChange} placeholder='Ex: 30 dias, 3 meses...' />
+                        <Input name='warrantyPeriod' value={formData.warrantyPeriod} onChange={handleChange} placeholder='Ex: 30 dias, 3 meses...' />
                     </Field>
                     <Field label='Plano de manutenção' name='maintenancePlan'>
                         <select name='maintenancePlan' value={formData.maintenancePlan} onChange={handleChange}>
@@ -255,14 +333,14 @@ function NewProjectForm(){
                             <option value='avulso'>Avulso</option>
                         </select>
                     </Field>
-                    <Field label='Risco percebido' name='riskLevel'>
+                    <Field label='Risco percebido *' name='riskLevel'>
                         <select name='riskLevel' value={formData.riskLevel} onChange={handleChange} required>
                             <option value='baixo'>Baixo</option>
                             <option value='medio'>Médio</option>
                             <option value='alto'>Alto</option>
                         </select>
                     </Field>
-                    <Field label='Nível de clareza do cliente' name='clientClarity'>
+                    <Field label='Nível de clareza do cliente *' name='clientClarity'>
                         <select name='clientClarity' value={formData.clientClarity} onChange={handleChange} required>
                             <option value='baixa'>Baixa</option>
                             <option value='media'>Média</option>

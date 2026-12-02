@@ -5,20 +5,8 @@ import { Navigate, Outlet } from "react-router-dom";
 function PrivateRoute(){
     const { user, loading } = useContext(authContext)
    
-    if (loading) {
-        console.log('Loading...')
-        return <p>Carregando ...</p>
-    }
-
-    console.log({
-        loading,
-        user,
-    });
-    
-    if (user) {
-        console.log('retornando...')
-        return <Outlet />
-    }
+    if (loading) return <p>Carregando ...</p>
+    if (user) return <Outlet />
     
     return <Navigate to='/' replace />
 }

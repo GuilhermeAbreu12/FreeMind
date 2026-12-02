@@ -69,7 +69,7 @@ const rawData = [
         ProjectName: 'Dashboard financeiro',
         ProjectType: 'Dashboard',
         ProjectStatus: 'Pausado',
-        ProjectDeadline: '2026-12-02',
+        ProjectDeadline: '2026-12-12',
         ProjectDescription: 'Dashboard para acompanhamento financeiro e visualização de indicadores',
         ClientName: 'Marina Design',
         ClientType: 'Jurídica',

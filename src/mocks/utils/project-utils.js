@@ -121,19 +121,15 @@ export function getNextProject(
 }
 
 export function ConvertDate(nextProject){
-    function BreakDate(nextProject){
-        console.log(nextProject)
-        const [ year, month, day ] = nextProject.Deadline.split('-')
-        return { year, month, day }
-    }
-    function GetWeekDay(nextProject) {
-        const [year, month, day] = nextProject.Deadline.split('-')
-        const parsedDate = new Date(year, month - 1, day);
+    const [ year, month, day ] = nextProject.Deadline.split('-')
+    
+    const convertedMonth = ConvertMonth(month)
+    const parsedDate = new Date(Number(year), Number(month) - 1, Number(day));
 
-        return new Intl.DateTimeFormat("pt-BR", {
+    const dayOfWeek = new Intl.DateTimeFormat("pt-BR", {
             weekday: "long"
-        }).format(parsedDate);
-    }
+    }).format(parsedDate);
+    
     function ConvertMonth(month){
         let convertedMonth;
         switch (month){
@@ -176,14 +172,9 @@ export function ConvertDate(nextProject){
             default:
                 convertedMonth = "Data Inválida"
         }
-        return convertedMonth
+        return convertedMonth;
     }
-    const year = BreakDate(nextProject).year
-    const month = ConvertMonth(BreakDate(nextProject).month)
-    const day = BreakDate(nextProject).day
-    const unconvertedMonth = BreakDate(nextProject).month;
-    const dayOfWeek = GetWeekDay(nextProject);
-    return { year, month, day, unconvertedMonth, dayOfWeek }
+    return { year, month: convertedMonth, day, unconvertedMonth: month, dayOfWeek }
 }
 
 export function getPreviousMonthSummary(

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { IMaskInput } from 'react-imask'
 import styles from '../styles/projects.module.css'
 import Input from '../../../components/ui/input/input'
 import Field from '../../../components/ui/field/Field'
@@ -54,6 +55,12 @@ function NewProjectForm(){
 
     function handleSubmit(event){
         event.preventDefault()
+        const phoneDigits = formData.clientPhone.replace(/\D/g, '')
+
+        if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
+            alert('Informe um número de telefone válido.')
+            return
+        }
         console.log('Novo projeto:', formData)
     }
 
@@ -106,7 +113,22 @@ function NewProjectForm(){
                         </select>
                     </Field>
                     <Input type='email' className='inputNewProject' containerClass='containerNewProject' name='clientEmail' label='E-mail principal' title='E-mail principal' value={formData.clientEmail} onChange={handleChange} />
-                    <Input type='tel' className='inputNewProject' containerClass='containerNewProject' name='clientPhone' label='Telefone / WhatsApp' title='Telefone ou WhatsApp' value={formData.clientPhone} onChange={handleChange} />
+                    <Field label='Telefone / WhatsApp' name='clientPhone'>
+                        <IMaskInput
+                            mask='(00) 00000-0000'
+                            name='clientPhone'
+                            value={formData.clientPhone}
+                            onAccept={(value) => {
+                                setFormData((currentData) => ({
+                                    ...currentData,
+                                    clientPhone: value
+                                }))
+                            }}
+                            placeholder='(14) 99999-9999'
+                            type='tel'
+                            required
+                        />
+                    </Field>
                     <Field label='Responsável pelo projeto' name='projectOwner' fullWidth>
                         <input name='projectOwner' value={formData.projectOwner} onChange={handleChange} placeholder='Preencha se o cliente for uma empresa' />
                     </Field>

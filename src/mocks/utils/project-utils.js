@@ -1,3 +1,5 @@
+import { getDayOfWeek, getNameOfMonth } from "./date-utils";
+
 export function getTopProjectsOfCurrentMonth(
     projects,
     referenceDate = new Date()
@@ -123,57 +125,10 @@ export function getNextProject(
 export function ConvertDate(nextProject){
     const [ year, month, day ] = nextProject.Deadline.split('-')
     
-    const convertedMonth = ConvertMonth(month)
+    const convertedMonth = getNameOfMonth(Number(month))
     const parsedDate = new Date(Number(year), Number(month) - 1, Number(day));
+    const dayOfWeek = getDayOfWeek(parsedDate);
 
-    const dayOfWeek = new Intl.DateTimeFormat("pt-BR", {
-            weekday: "long"
-    }).format(parsedDate);
-    
-    function ConvertMonth(month){
-        let convertedMonth;
-        switch (month){
-            case '1':
-                convertedMonth = 'Janeiro'
-                break
-            case '2':
-                convertedMonth = 'Fevereiro'
-                break
-            case '3':
-                convertedMonth = 'Março'
-                break
-            case '4':
-                convertedMonth = 'Abril'
-                break
-            case '5':
-                convertedMonth = 'Maio'
-                break
-            case '6':
-                convertedMonth = 'Junho'
-                break
-            case '7':
-                convertedMonth = 'Julho'
-                break
-            case '8':
-                convertedMonth = 'Agosto'
-                break
-            case '9':
-                convertedMonth = 'Setembro'
-                break
-            case '10':
-                convertedMonth = 'Outubro'
-                break
-            case '11':
-                convertedMonth = 'Novembro'
-                break
-            case '12':
-                convertedMonth = 'Dezembro'
-                break
-            default:
-                convertedMonth = "Data Inválida"
-        }
-        return convertedMonth;
-    }
     return { year, month: convertedMonth, day, unconvertedMonth: month, dayOfWeek }
 }
 

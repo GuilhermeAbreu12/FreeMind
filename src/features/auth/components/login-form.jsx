@@ -27,15 +27,12 @@ function FormLogin(){
         const loginAccepted = async () => {
             setError(null)
             // Posso redirecionar ou salvar o usuário no estado global
-            console.log("Resultado login completo: ", resultSignIn)            
         }
         const loginRejected = () => {
             ErrorHandling(resultSignIn.error.message)
         }
         e.preventDefault()
         setIsLoggingIn(true)
-        console.log("sent email:", email)
-        console.log("sent password:", password)
 
         // Tenta fazer login.
         const resultSignIn = await signIn(email, password)

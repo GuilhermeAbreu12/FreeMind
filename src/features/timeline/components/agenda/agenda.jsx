@@ -39,11 +39,6 @@ function Agenda(){
         });
         setEvents(updatedEvents)
     }
-/*
-    const handleEventClick = (day) => {
-        setSelectedDay(day)
-        console.log('handleEventClick: ', selectedDay)
-    }*/
 
     const handleEventClose = () => {
         setSelectedDay(null)

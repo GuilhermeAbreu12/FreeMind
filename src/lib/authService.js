@@ -71,9 +71,7 @@ export const createProfile = async (userId, username) => {
 
     if (error) {
         console.error('Erro ao criar perfil: ', error.message)
-    } else {
-        console.log('Perfil criado: ', data)
-    }
+    } 
 }
 
 export const getProfile = async (userId) => {

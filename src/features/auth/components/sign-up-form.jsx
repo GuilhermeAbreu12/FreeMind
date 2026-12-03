@@ -33,9 +33,6 @@ function SignUp(){
         setError('')
         setLoading(true)
 
-        console.log('sent email: ', email)
-        console.log('sent password: ', password)
-
         const result = await signUp(email, password)
         setLoading(false)
         if (result.error) {
@@ -53,8 +50,6 @@ function SignUp(){
         }
 
         setError(null)
-        console.log('Usuário cadastrado:', result.data)
-        console.log("Novo email: ",result.data.user.email)
         
         const userID = result.data.user.id 
         createProfile(userID, username)        

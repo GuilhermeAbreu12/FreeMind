@@ -49,7 +49,6 @@ function ProjectSettingsScreen() {
         );
     }
 
-    console.log(projectTypes)
     function addOption(setOptions, name) {
         setOptions(previous => [
             ...previous,

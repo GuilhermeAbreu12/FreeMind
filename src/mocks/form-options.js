@@ -41,13 +41,6 @@ export const PROJECT_TYPES = [
         code: 'manutencao',
         isDefault: true,
         isActive: true
-    },
-    {
-        id: 7,
-        name: 'Outro',
-        code: 'outro',
-        isDefault: true,
-        isActive: true
     }
 ];
 

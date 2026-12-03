@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react'
+
 import { useFeatures } from '../../../hooks/use-features'
 import { useTechnologies } from '../../../hooks/use-technologies'
+import { useMaintenancePlans } from '../../../hooks/use-maintenance-plans'
+import { useProjectStatuses } from '../../../hooks/use-project-statuses'
+import { useProjectTypes } from '../../../hooks/use-project-types'
+
 import { IMaskInput } from 'react-imask'
 import styles from '../styles/projects.module.css'
 import Input from '../../../components/ui/input/input'
@@ -50,6 +55,9 @@ function NewProjectForm(){
     const [formData, setFormData] = useState(initialFormData)
     const { features: availableFeatures } = useFeatures();
     const { technologies: availableTechnologies } = useTechnologies();
+    const { maintenancePlans: availableMaintenancePlans } = useMaintenancePlans();
+    const { projectStatuses: availableProjectStatuses } = useProjectStatuses();
+    const { projectTypes: availableProjectTypes } = useProjectTypes();
 
     const suggestedPrice = calculateSuggestedPrice(formData.mainFeatures)
 
@@ -70,7 +78,6 @@ function NewProjectForm(){
             alert('Informe um número de telefone válido.')
             return
         }
-        console.log('Novo projeto:', formData)
     }
 
     useEffect(() => {
@@ -101,23 +108,17 @@ function NewProjectForm(){
                     <Input className='inputNewProject' containerClass='containerNewProject' name='projectName' label='Nome do projeto *' title='Nome do projeto' value={formData.projectName} onChange={handleChange} required/>
                     <Field label='Tipo de projeto *' name='projectType'>
                         <select name='projectType' value={formData.projectType} onChange={handleChange} required>
-                            <option value='site-institucional'>Site institucional</option>
-                            <option value='e-commerce'>E-commerce</option>
-                            <option value='sistema-web'>Sistema web</option>
-                            <option value='app-mobile'>App mobile</option>
-                            <option value='landing-page'>Landing page</option>
-                            <option value='manutencao'>Manutenção</option>
+                            {availableProjectTypes && availableProjectTypes.map((type) => (
+                                <option key={type.id} value={type.id}>{type.name}</option>
+                            ))}
                             <option value='outro'>Outro</option>
                         </select>
                     </Field>
                     <Field label='Status atual *' name='projectStatus'>
                         <select name='projectStatus' value={formData.projectStatus} onChange={handleChange} required>
-                            <option value='negociacao'>Em negociação</option>
-                            <option value='planejamento'>Planejamento</option>
-                            <option value='desenvolvimento'>Em desenvolvimento</option>
-                            <option value='aguardando-cliente'>Aguardando cliente</option>
-                            <option value='pausado'>Pausado</option>
-                            <option value='finalizado'>Finalizado</option>
+                            {availableProjectStatuses ? availableProjectStatuses.map((status) => (
+                                <option key={status.id} value={status.id}>{status.name}</option>
+                            )): <option value='' disabled>Indisponível no momento</option>}
                         </select>
                     </Field>
                     <Field label='Descrição curta do projeto *' name='projectDescription' fullWidth>
@@ -328,9 +329,10 @@ function NewProjectForm(){
                     </Field>
                     <Field label='Plano de manutenção' name='maintenancePlan'>
                         <select name='maintenancePlan' value={formData.maintenancePlan} onChange={handleChange}>
+                            {availableMaintenancePlans && availableMaintenancePlans.map((plan) => (
+                                <option key={plan.id} value={plan.id}>{plan.name}</option>
+                            ))}
                             <option value='nenhum'>Nenhum</option>
-                            <option value='mensal'>Mensal</option>
-                            <option value='avulso'>Avulso</option>
                         </select>
                     </Field>
                     <Field label='Risco percebido *' name='riskLevel'>

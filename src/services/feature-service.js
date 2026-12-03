@@ -1,5 +1,5 @@
-import { FEATURES } from '../mocks/features';
+import { FUNCTIONALITY_PRICES } from "../mocks/form-options";
 
 export async function getFeatures() {
-    return FEATURES;
+    return FUNCTIONALITY_PRICES;
 }

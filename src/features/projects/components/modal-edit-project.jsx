@@ -1,77 +1,193 @@
-import styles from '../../../components/layout/modal/modal.module.css'
-import Button from '../../../components/ui/button/button'
-import Input from '../../../components/ui/input/input'
-import formStyles from '../../../components/layout/form/form.module.css'
-import { useState } from 'react'
-import Field from '../../../components/ui/field/Field'
+import { useEffect, useState } from 'react';
 
-function ModalEditProject({ project, onClose }){
-    const [projectName, setProjectName ] = useState(project.Name)
-    const [clientName, setClientName ] = useState(project.Client)
-    const [projectType, setProjectType ] = useState(project.Type)
-    const [projectStatus, setProjectStatus ] = useState(project.Status)
-    const [projectDeadline, setProjectDeadline ] = useState(project.Deadline)
-    const [description, setDescription ] = useState(project.Description)
-    return (<>
+import styles from '../../../components/layout/modal/modal.module.css';
+import Button from '../../../components/ui/button/button';
+import Input from '../../../components/ui/input/input';
+import Field from '../../../components/ui/field/Field';
+
+import formStyles from '../../../components/layout/form/form.module.css';
+
+import { updateProjectRecord } from '../services/project-service';
+
+function ModalEditProject({
+    project,
+    clients,
+    projectTypes,
+    projectStatuses,
+    userId,
+    onClose,
+    onSaved
+}) {
+    const [projectName, setProjectName] = useState('');
+    const [clientId, setClientId] = useState('');
+    const [projectTypeId, setProjectTypeId] = useState('');
+    const [projectStatusId, setProjectStatusId] = useState('');
+    const [projectDeadline, setProjectDeadline] = useState('');
+    const [description, setDescription] = useState('');
+
+    const [loading, setLoading] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
+
+    useEffect(() => {
+        if (!project) return;
+
+        setProjectName(project.name || '');
+        setClientId(project.client_id || '');
+        setProjectTypeId(project.project_type_id || '');
+        setProjectStatusId(project.status_id || '');
+        setProjectDeadline(project.delivery_date || '');
+        setDescription(project.description || '');
+
+    }, [project]);
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+
+        setLoading(true);
+        setErrorMessage('');
+
+        try {
+
+            const updatedProject = await updateProjectRecord(
+                project.id,
+                {
+                    name: projectName,
+                    client_id: clientId,
+                    project_type_id: projectTypeId,
+                    status_id: projectStatusId,
+                    delivery_date: projectDeadline,
+                    description
+                },
+                userId
+            );
+
+
+            await onSaved?.(updatedProject);
+
+
+            onClose();
+
+        } catch (error) {
+            setErrorMessage(error.message || 'Não foi possível atualizar o projeto.');
+
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    return (
         <div className={styles.modalOverlay}>
             <div className={`${styles.modal} ${styles.modalEdit}`}>
                 <h3>Editar projeto</h3>
-                <form className={`${formStyles.defaultForm} ${formStyles.bottomMargin}`}>
-                    <Input 
-                        name='projectName'
-                        label='Nome do projeto' 
-                        className='simpleInput'
-                        value={projectName}
-                        onChange={(e) => {setProjectName(e.target.value)}} />
-                    <Input 
-                        name='clientName' 
-                        label='Nome do cliente' 
-                        className='simpleInput'
-                        value={clientName}
-                        onChange={(e) => {setClientName(e.target.value)}} />
-                    <Field label='Tipo de projeto' name='projectType'>
-                        <select name='projectType' value={projectType} onChange={(e) => setProjectType(e.target.value)} required>
-                            <option value='site-institucional'>Site institucional</option>
-                            <option value='e-commerce'>E-commerce</option>
-                            <option value='sistema-web'>Sistema web</option>
-                            <option value='app-mobile'>App mobile</option>
-                            <option value='landing-page'>Landing page</option>
-                            <option value='manutencao'>Manutenção</option>
-                            <option value='outro'>Outro</option>
-                        </select>
-                    </Field>
 
-                    <Field label='Status do projeto' name='projectStatus'>
-                        <select name='projectStatus' value={projectStatus} onChange={(e) => setProjectStatus(e.target.value)} required>
-                            <option value='em-negociacao'>Em negociação</option>
-                            <option value='em-desenvolvimento'>Em desenvolvimento</option>
-                            <option value='pausado'>Pausado</option>
-                            <option value='finalizado'>Finalizado</option>
-                            <option value='cancelado'>Cancelado</option>
-                        </select>
-                    </Field>
-
-                    <Input 
-                        name='projectDeadline'
-                        label='Prazo final'
-                        type='date'
-                        className='simpleInput'
-                        value={projectDeadline}
-                        onChange={(e) => {setProjectDeadline(e.target.value)}} />
+                <form
+                    className={`${formStyles.defaultForm} ${formStyles.bottomMargin}`}
+                    onSubmit={handleSubmit}
+                >
                     <Input
-                        name='description'
-                        label='Descrição do projeto'
-                        className='simpleInput'
+                        name="projectName"
+                        label="Nome do projeto"
+                        className="simpleInput"
+                        value={projectName}
+                        onChange={(e) => setProjectName(e.target.value)}
+                        required
+                    />
+
+                    <Field label="Cliente" name="clientId">
+                        <select
+                            name="clientId"
+                            value={clientId}
+                            onChange={(e) => setClientId(e.target.value)}
+                            required
+                        >
+                            <option value="" disabled>Selecione um cliente</option>
+
+                            {clients.map((client) => (
+                                <option key={client.id} value={client.id}>
+                                    {client.name}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
+
+                    <Field label="Tipo de projeto" name="projectTypeId">
+                        <select
+                            name="projectTypeId"
+                            value={projectTypeId}
+                            onChange={(e) => setProjectTypeId(e.target.value)}
+                            required
+                        >
+                            <option value="" disabled>Selecione um tipo</option>
+
+                            {projectTypes.map((type) => (
+                                <option key={type.id} value={type.id}>
+                                    {type.name}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
+
+                    <Field label="Status do projeto" name="projectStatusId">
+                        <select
+                            name="projectStatusId"
+                            value={projectStatusId}
+                            onChange={(e) => setProjectStatusId(e.target.value)}
+                            required
+                        >
+                            <option value="" disabled>Selecione um status</option>
+
+                            {projectStatuses.map((status) => (
+                                <option key={status.id} value={status.id}>
+                                    {status.name}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
+
+                    <Input
+                        name="projectDeadline"
+                        label="Prazo final"
+                        type="date"
+                        className="simpleInput"
+                        value={projectDeadline}
+                        onChange={(e) => setProjectDeadline(e.target.value)}
+                        required
+                    />
+
+                    <Input
+                        name="description"
+                        label="Descrição do projeto"
+                        className="simpleInput"
                         value={description}
-                        onChange={(e) => {setDescription(e.target.value)}} />
-                    
+                        onChange={(e) => setDescription(e.target.value)}
+                    />
+
+                    {errorMessage && (
+                        <p role="alert">{errorMessage}</p>
+                    )}
+
                     <div className={styles.containerBtn}>
-                        <Button className={'secondaryBtn'} onClick={onClose}>Fechar</Button>
-                        <Button className={'primaryBtn'}>Salvar</Button>
+                        <Button
+                            className="secondaryBtn"
+                            type="button"
+                            onClick={onClose}
+                            disabled={loading}
+                        >
+                            Fechar
+                        </Button>
+
+                        <Button
+                            className="primaryBtn"
+                            type="submit"
+                            disabled={loading}
+                        >
+                            {loading ? 'Salvando...' : 'Salvar'}
+                        </Button>
                     </div>
                 </form>
             </div>
         </div>
-    </>)    
+    );
 }
+
 export default ModalEditProject;

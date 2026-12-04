@@ -5,16 +5,25 @@ function TagInput({
     options = [],
     value = [],
     showPrices = true,
+    selectionMode = 'multiple',
+    allowCustom = true,
     onChange,
     placeholder = 'Digite para buscar uma funcionalidade...'
 }) {
     const [search, setSearch] = useState('');
     const [isFocused, setIsFocused] = useState(false);
 
+    const isSingle = selectionMode === 'single';
+
+    // Normaliza o valor para facilitar a renderização.
+    const selectedItems = isSingle
+        ? (value ? [value] : [])
+        : value;
+
     const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR');
 
-    const selectedNames = value.map(feature =>
-        feature.name.trim().toLocaleLowerCase('pt-BR')
+    const selectedNames = selectedItems.map(item =>
+        item.name.trim().toLocaleLowerCase('pt-BR')
     );
 
     const suggestions = options.filter(option => {
@@ -31,27 +40,34 @@ function TagInput({
     );
 
     const canAddCustom =
+        !isSingle &&
+        allowCustom &&
         normalizedSearch.length > 0 &&
         !exactMatch &&
         !selectedNames.includes(normalizedSearch);
 
     function handleSelect(option) {
-        const alreadySelected = value.some(feature =>
-            feature.id === option.id ||
-            feature.name.trim().toLocaleLowerCase('pt-BR') ===
+        if (isSingle) {
+            onChange(option);
+            setSearch('');
+            setIsFocused(false);
+            return;
+        }
+
+        const alreadySelected = value.some(item =>
+            item.id === option.id ||
+            item.name.trim().toLocaleLowerCase('pt-BR') ===
                 option.name.trim().toLocaleLowerCase('pt-BR')
         );
 
         if (alreadySelected) return;
 
-        // Guarda o preço atual no projeto.
-        // Alterações futuras no catálogo não afetam esta seleção.
         onChange([
             ...value,
             {
                 id: option.id,
                 name: option.name,
-                price: Number(option.price) || 0,
+                suggested_price: Number(option.suggested_price) || 0,
                 isCustom: false
             }
         ]);
@@ -68,8 +84,9 @@ function TagInput({
             ...value,
             {
                 id: null,
+                tempId: crypto.randomUUID(),
                 name,
-                price: 0,
+                suggested_price: 0,
                 isCustom: true
             }
         ]);
@@ -77,9 +94,14 @@ function TagInput({
         setSearch('');
     }
 
-    function handleRemove(featureToRemove) {
+    function handleRemove(itemToRemove) {
+        if (isSingle) {
+            onChange(null);
+            return;
+        }
+
         onChange(
-            value.filter(feature => feature !== featureToRemove)
+            value.filter(item => item !== itemToRemove)
         );
     }
 
@@ -113,21 +135,21 @@ function TagInput({
         <div className={styles.tagInputContainer}>
             <div className={styles.inputWrapper}>
                 <div className={styles.selectedTags}>
-                    {value.map((feature, index) => (
+                    {selectedItems.map(item => (
                         <div
-                            key={feature.id ?? `custom-${feature.name}-${index}`}
+                            key={item.id ?? item.tempId}
                             className={styles.optionTag}
                         >
                             <span className={styles.optionName}>
-                                {feature.name}
+                                {item.name}
                             </span>
 
                             <button
                                 type="button"
                                 className={styles.removeOption}
-                                onClick={() => handleRemove(feature)}
-                                aria-label={`Remover ${feature.name}`}
-                                title={`Remover ${feature.name}`}
+                                onClick={() => handleRemove(item)}
+                                aria-label={`Remover ${item.name}`}
+                                title={`Remover ${item.name}`}
                             >
                                 ×
                             </button>
@@ -142,10 +164,19 @@ function TagInput({
                         onBlur={() => setIsFocused(false)}
                         onKeyDown={handleKeyDown}
                         placeholder={
-                            value.length === 0 ? placeholder : 'Adicionar outra...'
+                            selectedItems.length === 0
+                                ? placeholder
+                                : isSingle
+                                    ? ''
+                                    : 'Adicionar outra...'
                         }
                         autoComplete="off"
-                        aria-label="Buscar ou adicionar funcionalidade"
+                        disabled={isSingle && selectedItems.length > 0}
+                        aria-label={
+                            isSingle
+                                ? 'Buscar cliente'
+                                : 'Buscar ou adicionar funcionalidade'
+                        }
                     />
                 </div>
 
@@ -160,9 +191,10 @@ function TagInput({
                                 onClick={() => handleSelect(option)}
                             >
                                 <span>{option.name}</span>
+
                                 {showPrices && (
                                     <span className={styles.suggestionPrice}>
-                                        {formatPrice(option.price)}
+                                        {formatPrice(option.suggested_price)}
                                     </span>
                                 )}
                             </button>
@@ -176,6 +208,7 @@ function TagInput({
                                 onClick={handleAddCustom}
                             >
                                 <span>+ Adicionar "{search.trim()}"</span>
+
                                 {showPrices && (
                                     <span className={styles.customPrice}>
                                         Personalizada · R$ 0,00
@@ -186,7 +219,9 @@ function TagInput({
 
                         {suggestions.length === 0 && !canAddCustom && (
                             <p className={styles.emptySuggestions}>
-                                Nenhuma funcionalidade encontrada.
+                                {isSingle
+                                    ? 'Nenhum cliente encontrado.'
+                                    : 'Nenhuma funcionalidade encontrada.'}
                             </p>
                         )}
                     </div>
@@ -194,8 +229,9 @@ function TagInput({
             </div>
 
             <span className={styles.helperText}>
-                Selecione uma sugestão ou pressione Enter para adicionar
-                uma funcionalidade personalizada.
+                {isSingle
+                    ? 'Selecione um cliente cadastrado. Para trocar, remova o cliente atual.'
+                    : 'Selecione uma sugestão ou pressione Enter para adicionar uma funcionalidade personalizada.'}
             </span>
         </div>
     );

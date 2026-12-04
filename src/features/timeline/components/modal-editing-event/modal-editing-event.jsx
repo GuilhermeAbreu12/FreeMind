@@ -1,7 +1,7 @@
 import styles from './modal-editing-event.module.css'
 import buttonStyles from '../../../../components/ui/button/button.module.css'
 import dayjs from 'dayjs'
-import { getDayOfWeek } from '../../../../mocks/utils/date-utils'
+import { getDayOfWeek } from '../../../../utils/date-utils'
 
 const EventModal = ({day, events, onClose}) => {
     const dayOfTheWeek = getDayOfWeek(day)

@@ -337,7 +337,8 @@
 }
 
 .formActions button,
-.addFunctionalityButton {
+.addFunctionalityButton,
+.cancelChangesButton {
     padding: 0.6rem 0.9rem;
     border: none;
     border-radius: 5px;
@@ -346,7 +347,8 @@
     font-weight: 600;
 }
 
-.formActions button:first-child {
+.formActions button:first-child, 
+.cancelChangesButton {
     color: #475569;
     background-color: #e2e8f0;
 }
@@ -372,6 +374,13 @@
 .addFunctionalityButton span {
     font-size: 1.1rem;
     line-height: 1;
+}
+
+.containerSaveChangesBtn {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+    gap: 8px;
 }
 
 

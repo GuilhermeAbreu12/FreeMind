@@ -1,40 +1,64 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import { authContext } from '../../../contexts/AuthContext'
+import { useContext } from 'react';
 
 import Header from "../../../components/layout/header/header";
 import Main from "../../../components/layout/main/main";
 import Sidebar from "../../../components/layout/sidebar/sidebar";
+import Button from '../../../components/ui/button/button';
+import styles from '../styles/project-settings.module.css';
 
 import ConfigurableOptionsSection from "../components/configurable-options-section";
 import FunctionalityPricesSection from "../components/functionality-prices-section";
 import MaintenancePlansSection from "../components/maintenance-plans-section";
 
-import mainStyles from '../../../components/layout/main/main.module.css'
+import { useProjectTypes } from '../../catalogs/hooks/use-project-types';
+import { useProjectStatuses } from '../../catalogs/hooks/use-project-statuses';
+import { useFeatures } from '../../catalogs/hooks/use-features';
+import { useMaintenancePlans } from '../../catalogs/hooks/use-maintenance-plans';
 
-import {
-    PROJECT_TYPES,
-    PROJECT_STATUSES,
-    FUNCTIONALITY_PRICES,
-    MAINTENANCE_PLANS
-} from "../../../mocks/form-options";
+import { getProjectTypes } from '../../catalogs/services/project-type-service';
+import { getProjectStatuses } from '../../catalogs/services/project-status-service';
+import { getFeatures } from '../../catalogs/services/features-price-service';
+import { getMaintenancePlans } from '../../catalogs/services/maintenance-plans-service';
+
+import { saveProjectTypes } from '../../catalogs/services/project-type-service';
+import { saveProjectStatuses } from '../../catalogs/services/project-status-service';
+import { saveFeatures } from '../../catalogs/services/features-price-service';
+import { saveMaintenancePlans } from '../../catalogs/services/maintenance-plans-service';
 
 function ProjectSettingsScreen() {
-    const [projectTypes, setProjectTypes] = useState(PROJECT_TYPES);
-    const [projectStatuses, setProjectStatuses] = useState(PROJECT_STATUSES);
-    const [functionalities, setFunctionalities] = useState(FUNCTIONALITY_PRICES);
-    const [plans, setPlans] = useState(MAINTENANCE_PLANS);
+    const { userID } = useContext(authContext)
+    const { projectTypes: availableProjectTypes } = useProjectTypes();
+    const { projectStatuses: availableProjectStatuses } = useProjectStatuses();
+    const { features: availableFunctionalities } = useFeatures();
+    const { maintenancePlans: availableMaintenancePlans } = useMaintenancePlans()
+    
+    const [ projectTypes, setProjectTypes ] = useState(availableProjectTypes);
+    const [ projectStatuses, setProjectStatuses ] = useState(availableProjectStatuses);
+    const [ functionalities, setFunctionalities ] = useState(availableFunctionalities);
+    const [ maintenancePlans, setMaintenancePlans ] = useState(availableMaintenancePlans);
+
+    useEffect(() => {
+        setProjectTypes(availableProjectTypes);
+        setProjectStatuses(availableProjectStatuses);
+        setFunctionalities(availableFunctionalities);
+        setMaintenancePlans(availableMaintenancePlans);
+    }, [availableProjectTypes, availableProjectStatuses, availableFunctionalities, availableMaintenancePlans]);
 
     function handleAddPlan(data) {
-        setPlans(previous => [
+        setMaintenancePlans(previous => [
             ...previous,
             {
-                id: Date.now(),
+                id: null,
                 ...data
-            }
+            },
         ]);
     }
 
     function handleUpdatePlan(id, data) {
-        setPlans(previous =>
+        setMaintenancePlans(previous =>
             previous.map(plan =>
                 plan.id === id
                     ? { ...plan, ...data }
@@ -44,7 +68,7 @@ function ProjectSettingsScreen() {
     }
 
     function handleRemovePlan(id) {
-        setPlans(previous =>
+        setMaintenancePlans(previous =>
             previous.filter(plan => plan.id !== id)
         );
     }
@@ -53,18 +77,18 @@ function ProjectSettingsScreen() {
         setOptions(previous => [
             ...previous,
             {
-                id: Date.now(),
+                id: null,
                 name,
                 code: name.toLowerCase().replace(/\s+/g, '-'),
-                isDefault: false,
-                isActive: true
+                is_default: false,
+                is_active: true
             }
         ]);
     }
     
     function deleteOption(options, setOptions, id) {
         options.map((option)=> {
-            if (option.id === id && option.isDefault === false){
+            if (option.id === id && option.is_default === false){
                 setOptions(previous =>
                     previous.filter((option) => option.id !== id)
                 )
@@ -76,9 +100,10 @@ function ProjectSettingsScreen() {
         setFunctionalities(previous => [
             ...previous,
             {
-                id: Date.now(),
-                ...data,
-                description: ''
+                ...data,    
+                id: null,
+                tempId: crypto.randomUUID()
+                
             }
         ]);
     }
@@ -86,7 +111,7 @@ function ProjectSettingsScreen() {
     function handleUpdateFunctionality(id, updatedData) {
         setFunctionalities(previous =>
             previous.map(functionality =>
-                functionality.id === id
+                (functionality.id ?? functionality.tempId) === id
                     ? { ...functionality, ...updatedData }
                     : functionality
             )
@@ -95,8 +120,62 @@ function ProjectSettingsScreen() {
 
     function handleRemoveFunctionality(id) {
         setFunctionalities(previous =>
-            previous.filter(functionality => functionality.id !== id)
+            previous.filter(
+                functionality =>
+                    (functionality.id ?? functionality.tempId) !== id
+            )
         );
+    }
+
+    function cancelChanges(){
+        setProjectTypes(availableProjectTypes)
+        setFunctionalities(availableFunctionalities)
+        setMaintenancePlans(availableMaintenancePlans)
+        setProjectStatuses(availableProjectStatuses)
+        alert("Alterações canceladas!")
+    }
+
+
+    async function saveChanges(){
+        try {
+            // Salvar os dados
+            await saveProjectTypes(
+                availableProjectTypes,
+                projectTypes,
+                userID
+            );
+            await saveProjectStatuses(
+                availableProjectStatuses,
+                projectStatuses,
+                userID
+            );
+            await saveFeatures(
+                availableFunctionalities,
+                functionalities,
+                userID
+            )
+            await saveMaintenancePlans(
+                availableMaintenancePlans,
+                maintenancePlans,
+                userID
+            )
+
+            // Buscar novamente os dados atualizados
+            const updatedTypes = await getProjectTypes();
+            const updatedStatuses = await getProjectStatuses();
+            const updatedFunctionalities = await getFeatures();
+            const updatedMaintenancePlans = await getMaintenancePlans();
+
+            setProjectTypes(updatedTypes);
+            setProjectStatuses(updatedStatuses);
+            setFunctionalities(updatedFunctionalities);
+            setMaintenancePlans(updatedMaintenancePlans);
+
+            alert("Alterações salvas!");
+        } catch (error) {
+            console.error(error);
+            alert("Erro ao salvar as alterações.");
+        }
     }
 
     return (
@@ -135,11 +214,15 @@ function ProjectSettingsScreen() {
                     />
 
                     <MaintenancePlansSection
-                        plans={plans}
+                        plans={maintenancePlans}
                         onAdd={handleAddPlan}
                         onUpdate={handleUpdatePlan}
                         onRemove={handleRemovePlan}
                     />
+                    <div className={styles.containerSaveChangesBtn}>
+                        <Button className={styles.cancelChangesButton} onClick={cancelChanges}>Cancelar alterações</Button>
+                        <Button className={styles.addFunctionalityButton} onClick={saveChanges}>Salvar alterações</Button>
+                    </div>
                 </div>
             </Main>
         </>

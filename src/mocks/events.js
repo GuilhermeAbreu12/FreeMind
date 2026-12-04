@@ -1,9 +1,9 @@
 import { PROJECTS } from './projects'
-import { ConvertDate } from './utils/project-utils'
+import { ConvertDate } from '../utils/date-utils';
 const DefaultEvents = [
 
     ...PROJECTS.map(project => {
-        const { day, unconvertedMonth, year } = ConvertDate(project);
+        const { day, unconvertedMonth, year } = ConvertDate(project.Deadline);
 
         return {
             id: project.Id,

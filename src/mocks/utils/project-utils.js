@@ -1,5 +1,4 @@
-import { getDayOfWeek, getNameOfMonth } from "./date-utils";
-
+import { ConvertDate } from "../../utils/date-utils";
 export function getTopProjectsOfCurrentMonth(
     projects,
     referenceDate = new Date()
@@ -122,14 +121,8 @@ export function getNextProject(
     return upcomingProjects[0] || null;
 }
 
-export function ConvertDate(nextProject){
-    const [ year, month, day ] = nextProject.Deadline.split('-')
-    
-    const convertedMonth = getNameOfMonth(Number(month))
-    const parsedDate = new Date(Number(year), Number(month) - 1, Number(day));
-    const dayOfWeek = getDayOfWeek(parsedDate);
-
-    return { year, month: convertedMonth, day, unconvertedMonth: month, dayOfWeek }
+export function ConvertMockProjectDate(project) {
+    return ConvertDate(project.Deadline);
 }
 
 export function getPreviousMonthSummary(

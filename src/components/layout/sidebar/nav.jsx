@@ -10,7 +10,6 @@ function Nav(){
         {nome: 'Projetos', link: '/projects'}, 
         {nome: 'Cronograma', link: '/timeline'}, 
         {nome: 'Config. de projetos', link: '/projectsettings'}, 
-        {nome: 'Config. do Free', link: '#'}
     ]
 
     return (<>

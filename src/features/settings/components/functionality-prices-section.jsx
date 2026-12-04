@@ -24,9 +24,9 @@ function FunctionalityPricesSection({
     }
 
     function handleEdit(functionality) {
-        if (functionality.isDefault) return;
+        if (functionality.is_default) return;
 
-        setEditingId(functionality.id);
+        setEditingId(functionality.id ?? functionality.tempId);
         setIsFormOpen(true);
     }
     function handleCancel() {
@@ -45,8 +45,8 @@ function FunctionalityPricesSection({
     }
 
     function handleRemove(functionality) {
-        if (functionality.isDefault !== true)
-            onRemove(functionality.id);
+        if (!functionality.is_default)
+            onRemove(functionality.id ?? functionality.tempId);
     }
 
     return (
@@ -73,16 +73,16 @@ function FunctionalityPricesSection({
 
                     <tbody>
                         {functionalities.map(functionality => (
-                            <tr key={functionality.id}>
+                            <tr key={functionality.id ?? functionality.tempId}>
                                 <td>{functionality.name}</td>
 
                                 <td className={styles.priceCell}>
-                                    {currencyFormatter.format(functionality.price)}
+                                    {currencyFormatter.format(functionality.suggested_price)}
                                 </td>
 
                                 <td>
                                     <div className={styles.tableActions}>
-                                        {functionality.isDefault === true ? '' : 
+                                        {functionality.is_default === true ? '' : 
                                         <>
                                             <button
                                                 type="button"
@@ -124,8 +124,9 @@ function FunctionalityPricesSection({
                 <PriceItemForm
                     key={editingId ?? 'new'}
                     initialValues={functionalities.find(
-                        functionality => functionality.id === editingId
+                        functionality => (functionality.id ?? functionality.tempId) === editingId
                     )}
+                    priceField='suggested_price'
                     onSubmit={handleSubmit}
                     onCancel={handleCancel}
                 />

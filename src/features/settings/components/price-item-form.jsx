@@ -6,6 +6,7 @@ function PriceItemForm({
     showDescription = false,
     showPeriod = false,
     onSubmit,
+    priceField = 'price',
     onCancel
 }) {
     const [name, setName] = useState(initialValues?.name ?? '');
@@ -13,7 +14,7 @@ function PriceItemForm({
         initialValues?.description ?? ''
     );
     const [price, setPrice] = useState(
-        initialValues?.price != null ? String(initialValues.price) : ''
+        initialValues?.[priceField] != null ? String(initialValues[priceField]) : ''
     );
     const [period, setPeriod] = useState(initialValues?.period ?? 'Mensal');
 
@@ -34,7 +35,7 @@ function PriceItemForm({
 
         const itemData = {
             name: trimmedName,
-            price: numericPrice
+            [priceField]: numericPrice
         };
 
         if (showDescription) {

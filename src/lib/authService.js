@@ -1,26 +1,35 @@
 import { supabase } from "./supabase"
 
-// Tratar erros
+// Tratar erros de autenticação
 const normalizeAuthError = (error) => {
     if (
         error.message?.includes("Failed to fetch") ||
         error.message?.includes("NetworkError") ||
         error.message?.includes("ERR_INTERNET_DISCONNECTED")
-    ){
-        console.log('Erro de conexão/fetch')
-    } else console.log('Erro inesperado: ', error.message)
-}
+    ) {
+        return "Erro de conexão. Verifique sua internet e tente novamente.";
+    }
 
+    return "Ocorreu um erro inesperado. Tente novamente.";
+};
+
+// Registrar usuário
 // Registrar usuário
 export const signUp = async (email, password) => {
     const { data, error } = await supabase.auth.signUp({
-        email: email,
-        password: password,
-    })
+        email,
+        password,
+    });
 
-    if (error) console.error(error)
-    return { data, error }
-}
+    if (error) {
+        return {
+            data: null,
+            error: normalizeAuthError(error),
+        };
+    }
+
+    return { data, error: null };
+};
 
 // Login
 export const signIn = async (email, password) => {
@@ -33,12 +42,6 @@ export const signIn = async (email, password) => {
         });
         data = result.data
         error = result.error // Erro conhecido só pelo Supabase? Tome.
-        if (error){
-            if (error.message === "Invalid login credentials"){
-                console.log('Erro: E-mail ou senha inválidos')
-            }
-            else console.log('Erro do supabase: ', error.message)
-        }
     } catch (err) {
         error = err; // Erro conhecido pelo try catch, além do supabase? Tome.
         normalizeAuthError(err)

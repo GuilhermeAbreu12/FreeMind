@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import styles from '../styles/project-settings.module.css';
 
@@ -68,16 +67,17 @@ function ConfigurableOptionsSection({
                         <span className={styles.optionName}>
                             {option.name}
                         </span>
-                        {option.isDefault === false ? 
-                        <button
-                            type="button"
-                            className={styles.removeOption}
-                            onClick={() => onRemove(option.id)}
-                            aria-label={`Remover ${option.name}`}
-                            title={`Remover ${option.name}`}
-                        >
-                            ×
-                        </button> : ''}
+                        {option.is_default === false ? 
+                            <button
+                                type="button"
+                                className={styles.removeOption}
+                                onClick={() => onRemove(option.id)}
+                                aria-label={`Remover ${option.name}`}
+                                title={`Remover ${option.name}`}
+                            >
+                                ×
+                            </button> 
+                        : ''}
                     </div>
                 ))}
             </div>

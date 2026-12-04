@@ -1,23 +1,29 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 
-import { useFeatures } from '../../../hooks/use-features'
-import { useTechnologies } from '../../../hooks/use-technologies'
-import { useMaintenancePlans } from '../../../hooks/use-maintenance-plans'
-import { useProjectStatuses } from '../../../hooks/use-project-statuses'
-import { useProjectTypes } from '../../../hooks/use-project-types'
+import { useFeatures } from '../../catalogs/hooks/use-features'
+import { useTechnologies } from '../../catalogs/hooks/use-technologies'
+import { useMaintenancePlans } from '../../catalogs/hooks/use-maintenance-plans'
+import { useProjectStatuses } from '../../catalogs/hooks/use-project-statuses'
+import { useProjectTypes } from '../../catalogs/hooks/use-project-types'
+import { useClients } from '../../catalogs/hooks/use-clients'
+
+import { authContext } from '../../../contexts/AuthContext'
+import { createProject } from '../services/project-service'
+import { createClientRecord } from '../../catalogs/services/client-service'
 
 import { IMaskInput } from 'react-imask'
 import styles from '../styles/projects.module.css'
 import Input from '../../../components/ui/input/input'
 import Field from '../../../components/ui/field/Field'
 import TagInput from '../../../components/ui/tag-input/tag-input';
+import Button from '../../../components/ui/button/button'
 import { calculateSuggestedPrice } from '../../../mocks/utils/price-utils'
 
 const initialFormData = {
     projectName: '',
     projectDescription: '',
-    projectType: 'site-institucional',
-    projectStatus: 'planejamento',
+    projectType: '',
+    projectStatus: '',
     clientName: '',
     clientType: 'pessoa-fisica',
     clientEmail: '',
@@ -44,7 +50,7 @@ const initialFormData = {
     scopeChanges: '',
     hasSupport: 'nao',
     warrantyPeriod: '',
-    maintenancePlan: 'nenhum',
+    maintenancePlan: '',
     riskLevel: 'baixo',
     clientClarity: 'media',
     recurringProject: 'nao',
@@ -53,13 +59,21 @@ const initialFormData = {
 
 function NewProjectForm(){
     const [formData, setFormData] = useState(initialFormData)
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [selectedClient, setSelectedClient] = useState(null);
+    const [clientMode, setClientMode] = useState('existing');
+
     const { features: availableFeatures } = useFeatures();
     const { technologies: availableTechnologies } = useTechnologies();
     const { maintenancePlans: availableMaintenancePlans } = useMaintenancePlans();
     const { projectStatuses: availableProjectStatuses } = useProjectStatuses();
     const { projectTypes: availableProjectTypes } = useProjectTypes();
+    
+    const { userID } = useContext(authContext)
 
-    const suggestedPrice = calculateSuggestedPrice(formData.mainFeatures)
+    const { clients, loading: clientsLoading, refreshClients } = useClients(userID);
+
+    const suggestedPrice = calculateSuggestedPrice(formData.mainFeatures, 'suggested_price')
 
     function handleChange(event){
         const { name, value, files, type } = event.target
@@ -70,13 +84,62 @@ function NewProjectForm(){
         }))
     }
 
-    function handleSubmit(event){
-        event.preventDefault()
-        const phoneDigits = formData.clientPhone.replace(/\D/g, '')
+    async function handleSubmit(event) {
+        event.preventDefault();
 
-        if (phoneDigits.length !== 10 && phoneDigits.length !== 11) {
-            alert('Informe um número de telefone válido.')
-            return
+        if (!userID) {
+            alert('Não foi possível identificar o usuário autenticado.');
+            return;
+        }
+
+        if (clientMode === 'new') {
+            const phoneDigits = formData.clientPhone.replace(/\D/g, '');
+
+            if (
+                phoneDigits.length > 0 &&
+                phoneDigits.length !== 10 &&
+                phoneDigits.length !== 11
+            ) {
+                alert('Informe um número de telefone válido.');
+                return;
+            }
+        }
+
+        try {
+            setIsSubmitting(true);
+
+            let clientId;
+
+            if (clientMode === 'new') {
+                const newClient = await createClientRecord(formData, userID);
+
+                clientId = newClient.id;
+
+                await refreshClients();
+
+                setSelectedClient({
+                    id: newClient.id,
+                    name: newClient.name
+                });
+            } else {
+                clientId = selectedClient?.id;
+            }
+
+            if (!clientId) {
+                throw new Error('Selecione ou cadastre um cliente.');
+            }
+
+            const project = await createProject({
+                userId: userID,
+                formData,
+                clientId
+            });
+            alert('Projeto cadastrado com sucesso!');
+
+        } catch (error) {
+            alert(error.message || 'Não foi possível criar o projeto.');
+        } finally {
+            setIsSubmitting(false);
         }
     }
 
@@ -108,17 +171,20 @@ function NewProjectForm(){
                     <Input className='inputNewProject' containerClass='containerNewProject' name='projectName' label='Nome do projeto *' title='Nome do projeto' value={formData.projectName} onChange={handleChange} required/>
                     <Field label='Tipo de projeto *' name='projectType'>
                         <select name='projectType' value={formData.projectType} onChange={handleChange} required>
-                            {availableProjectTypes && availableProjectTypes.map((type) => (
-                                <option key={type.id} value={type.id}>{type.name}</option>
+                            <option value='' disabled> Selecione o tipo de projeto </option>
+                            {availableProjectTypes.map(type => (
+                                <option key={type.id} value={type.id}>
+                                    {type.name}
+                                </option>
                             ))}
-                            <option value='outro'>Outro</option>
                         </select>
                     </Field>
                     <Field label='Status atual *' name='projectStatus'>
                         <select name='projectStatus' value={formData.projectStatus} onChange={handleChange} required>
-                            {availableProjectStatuses ? availableProjectStatuses.map((status) => (
+                            <option value='' disabled>Indisponível no momento</option>
+                            {availableProjectStatuses.map((status) => (
                                 <option key={status.id} value={status.id}>{status.name}</option>
-                            )): <option value='' disabled>Indisponível no momento</option>}
+                            ))}
                         </select>
                     </Field>
                     <Field label='Descrição curta do projeto *' name='projectDescription' fullWidth>
@@ -129,33 +195,89 @@ function NewProjectForm(){
 
             <section className={styles.formSection}>
                 <h2>Cliente</h2>
-                <div className={styles.formGrid}>
-                    <Input className='inputNewProject' containerClass='containerNewProject' name='clientName' label='Nome do cliente ou empresa *' title='Nome do cliente ou empresa' value={formData.clientName} onChange={handleChange} required />
-                    <Field label='Tipo de cliente *' name='clientType'>
-                        <select name='clientType' value={formData.clientType} onChange={handleChange} required>
-                            <option value='pessoa-fisica'>Pessoa física</option>
-                            <option value='pessoa-juridica'>Pessoa jurídica</option>
-                        </select>
-                    </Field>
-                    <Input type='email' className='inputNewProject' containerClass='containerNewProject' name='clientEmail' label='E-mail principal' title='E-mail principal' value={formData.clientEmail} onChange={handleChange} />
-                    <Field label='Telefone / WhatsApp' name='clientPhone'>
-                        <IMaskInput
-                            mask='(00) 00000-0000'
-                            name='clientPhone'
-                            value={formData.clientPhone}
-                            onAccept={(value) => {
-                                setFormData((currentData) => ({
-                                    ...currentData,
-                                    clientPhone: value
-                                }))
-                            }}
-                            placeholder='(14) 99999-9999'
-                            type='tel'
-                        />
-                    </Field>
-                    <Field label='Responsável pelo projeto' name='projectOwner' fullWidth>
-                        <input name='projectOwner' value={formData.projectOwner} onChange={handleChange} placeholder='Preencha se o cliente for uma empresa' />
-                    </Field>
+                <div className={`${clientMode === 'new' ? styles.formGridNew : ''} ${styles.formGrid}`}>
+                    {clientMode === 'existing' ? (
+                        <>
+                            <div className={styles.containerSelectClientBtn}>
+                                <Button
+                                    className="primaryBtn"
+                                    type="button"
+                                    onClick={() => {
+                                        setClientMode('new');
+                                        setSelectedClient(null);
+                                    }}
+                                >
+                                    + Novo cliente
+                                </Button>
+                            </div>
+
+                            {clientsLoading ? (
+                                <p>Carregando clientes...</p>
+                            ) : clients.length > 0 ? (
+                                <TagInput
+                                    options={clients.map(client => ({
+                                        id: client.id,
+                                        name: client.name
+                                    }))}
+                                    value={selectedClient}
+                                    onChange={setSelectedClient}
+                                    selectionMode="single"
+                                    allowCustom={false}
+                                    showPrices={false}
+                                    placeholder="Buscar cliente..."
+                                />
+                            ) : (
+                                <p>Você ainda não possui clientes cadastrados.</p>
+                            )}
+                        </>
+                    ) : (<>
+                        <div className={`${styles.containerSelectClientBtn} ${styles.fullWidthContainer}`}>
+                            <Button
+                                className={'secondaryBtn fullWidthBtn'}
+                                type="button"
+                                onClick={() => {
+                                    setClientMode('existing');
+                                    setFormData(currentData => ({
+                                        ...currentData,
+                                        clientName: '',
+                                        clientType: 'pessoa-fisica',
+                                        clientEmail: '',
+                                        clientPhone: '',
+                                        projectOwner: ''
+                                    }));
+                                }}
+                            >
+                                Selecionar cliente existente
+                            </Button>
+                        </div>
+
+                        <Input className='inputNewProject' containerClass='containerNewProject' name='clientName' label='Nome do cliente ou empresa *' title='Nome do cliente ou empresa' value={formData.clientName} onChange={handleChange} required />
+                        <Field label='Tipo de cliente *' name='clientType'>
+                            <select name='clientType' value={formData.clientType} onChange={handleChange} required>
+                                <option value='pessoa-fisica'>Pessoa física</option>
+                                <option value='pessoa-juridica'>Pessoa jurídica</option>
+                            </select>
+                        </Field>
+                        <Input type='email' className='inputNewProject' containerClass='containerNewProject' name='clientEmail' label='E-mail principal' title='E-mail principal' value={formData.clientEmail} onChange={handleChange} />
+                        <Field label='Telefone / WhatsApp' name='clientPhone'>
+                            <IMaskInput
+                                mask='(00) 00000-0000'
+                                name='clientPhone'
+                                value={formData.clientPhone}
+                                onAccept={(value) => {
+                                    setFormData((currentData) => ({
+                                        ...currentData,
+                                        clientPhone: value
+                                    }))
+                                }}
+                                placeholder='(14) 99999-9999'
+                                type='tel'
+                            />
+                        </Field>
+                        <Field label='Responsável pelo projeto' name='projectOwner' fullWidth>
+                            <Input name='projectOwner' value={formData.projectOwner} onChange={handleChange} placeholder='Preencha se o cliente for uma empresa' />
+                        </Field>
+                    </>)}
                 </div>
             </section>
 
@@ -328,11 +450,14 @@ function NewProjectForm(){
                         <Input name='warrantyPeriod' value={formData.warrantyPeriod} onChange={handleChange} placeholder='Ex: 30 dias, 3 meses...' />
                     </Field>
                     <Field label='Plano de manutenção' name='maintenancePlan'>
-                        <select name='maintenancePlan' value={formData.maintenancePlan} onChange={handleChange}>
-                            {availableMaintenancePlans && availableMaintenancePlans.map((plan) => (
-                                <option key={plan.id} value={plan.id}>{plan.name}</option>
+                        <select name="maintenancePlan" value={formData.maintenancePlan} onChange={handleChange} >
+                            <option value="">Nenhum</option>
+
+                            {availableMaintenancePlans.map((plan) => (
+                                <option key={plan.id} value={plan.id}>
+                                    {plan.name}
+                                </option>
                             ))}
-                            <option value='nenhum'>Nenhum</option>
                         </select>
                     </Field>
                     <Field label='Risco percebido *' name='riskLevel'>
@@ -366,10 +491,12 @@ function NewProjectForm(){
             </section>
 
             <div className={styles.formActions}>
-                <button type='submit'>Criar projeto</button>
+                <button type='submit' disabled={isSubmitting}>
+                    {isSubmitting ? 'Criando projeto...' : 'Criar projeto'}
+                </button>
             </div>
         </form>
     )
 }
 
-export default NewProjectForm
+export default NewProjectForm;

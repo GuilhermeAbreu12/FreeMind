@@ -84,3 +84,6 @@
     background-color: rgb(0, 0, 70);
     box-shadow: 0 0 20px darkblue;
 }
+.fullWidthBtn {
+    width: 100%;
+}

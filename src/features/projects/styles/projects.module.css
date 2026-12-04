@@ -52,10 +52,13 @@
     font-weight: 700;
 }
 
-.formGrid {
+.formGrid, .formGridNew {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
+}
+.formGridNew > .containerSelectClientBtn{
+    grid-column: 1 / -1;
 }
 
 .formActions {
@@ -79,6 +82,17 @@
 .formActions button:focus {
     background: #172f6c;
     border-color: #172f6c;
+}
+
+.containerSelectClientBtn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.fullWidthContainer {
+    width: 100%;
 }
 
 @media (max-width: 760px) {

@@ -22,38 +22,56 @@ function SignUp(){
     const LOGIN_FIRST_TEXT = "Já tem uma conta?"
     const LOGIN_SECOND_TEXT = "Entre aqui."
 
-    const handleSubmit = async (e) => {
-        e.preventDefault()
-
+    function validateSignUpData (){
         if (password !== passwordConfirm) {
-            setError('As senhas não coincidem.')
-            return
+            setError('As senhas não coincidem. Tente novamente')
+            return false
         }
-
-        setError('')
-        setLoading(true)
-
-        const result = await signUp(email, password)
-        setLoading(false)
-        if (result.error) {
-            if (result.error.status === 429) {
-                setError('Limite de envio de e-mail atingido. Aguarde alguns minutos e tente novamente.')
-            } else {
-                setError(result.error.message)
-            }
-            return
+        if (password.length < 6){
+            setError("Sua senha deve ter pelo menos 6 caracteres")
+            return false
         }
-
-        if (!result.data?.user?.id) {
-            setError('Não foi possível criar o usuário. Tente novamente mais tarde.')
-            return
-        }
-
-        setError(null)
-        
-        const userID = result.data.user.id 
-        createProfile(userID, username)        
+        return true
     }
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!validateSignUpData()) return;
+
+        setError('');
+        setLoading(true);
+
+        try {
+            const result = await signUp(email, password);
+
+            if (result.error) {
+                setError(result.normalizedError);
+                return;
+            }
+
+            const userID = result.data?.user?.id;
+
+            if (!userID) {
+                setError('Não foi possível identificar o usuário cadastrado.');
+                return;
+            }
+
+            const profileResult = await createProfile(userID, username);
+
+            if (profileResult.error) {
+                setError('Não foi possível criar seu perfil. Tente novamente.');
+                return;
+            }
+
+            setError(null);
+
+        } catch (error) {
+            console.error('Erro no cadastro:', error);
+            setError('Ocorreu um erro inesperado. Tente novamente.');
+        } finally {
+            setLoading(false);
+        }
+    };
     return (<>
         <form onSubmit={handleSubmit} className={styles.authForm}>
             <Input onChange={(e) => setUsername(e.target.value)} className={'authInput'} type="text" name="username" autoComplete='name' label="Nome de usuário" title="Digite seu nome de usuário" value={username}/>

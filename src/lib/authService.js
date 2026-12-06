@@ -9,26 +9,45 @@ const normalizeAuthError = (error) => {
     ) {
         return "Erro de conexão. Verifique sua internet e tente novamente.";
     }
+    if (error.message?.includes("Password should be at least 6 characters.")){
+        return "Sua senha deve ter pelo menos 6 caracteres"
+    }
+    if (error.status === 429) {
+        return "Limite de envio de e-mail atingido. Aguarde alguns minutos e tente novamente."
+    }
 
-    return "Ocorreu um erro inesperado. Tente novamente.";
+    return "Ocorreu um erro inesperado ao criar sua conta. Tente novamente.";
 };
 
 // Registrar usuário
-// Registrar usuário
 export const signUp = async (email, password) => {
-    const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-    });
+    try {
+        const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+        });
 
-    if (error) {
+        if (error) {
+            return {
+                data: null,
+                error,
+                normalizedError: normalizeAuthError(error),
+            };
+        }
+
+        return {
+            data,
+            error: null,
+            normalizedError: null,
+        };
+
+    } catch (error) {
         return {
             data: null,
-            error: normalizeAuthError(error),
+            error,
+            normalizedError: normalizeAuthError(error),
         };
     }
-
-    return { data, error: null };
 };
 
 // Login
@@ -64,18 +83,19 @@ export const getUser = async () => {
 export const createProfile = async (userId, username) => {
     const { data, error } = await supabase
         .from('profiles')
-        .insert([
-            {
-                id: userId,
-                username: username,
-                created_at: new Date(),
-            }
-    ]);
+        .insert({
+            id: userId,
+            username: username,
+        })
+        .select()
+        .single();
 
     if (error) {
-        console.error('Erro ao criar perfil: ', error.message)
-    } 
-}
+        return { data: null, error };
+    }
+
+    return { data, error: null };
+};
 
 export const getProfile = async (userId) => {
     const { data } = await supabase

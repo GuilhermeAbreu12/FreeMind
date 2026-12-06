@@ -30,17 +30,22 @@ function FormLogin(){
         }
         const loginRejected = () => {
             ErrorHandling(resultSignIn.error.message)
+
         }
         e.preventDefault()
         setIsLoggingIn(true)
+        setError(null)
 
         // Tenta fazer login.
-        const resultSignIn = await signIn(email, password)
-        
-        if (resultSignIn.error) {
+        try {
+            const resultSignIn = await signIn(email, password)
+
+            if (resultSignIn.error) loginRejected()
+            else loginAccepted()
+        } catch (error) {
             loginRejected()
-        } else {
-            loginAccepted()
+        } finally {
+            setIsLoggingIn(false)
         }
     }  
     // Tratamento de erro

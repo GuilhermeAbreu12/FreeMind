@@ -1,5 +1,4 @@
 import { createContext, useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
 
 import { supabase } from "../lib/supabase";
 import { getUser, getProfile } from "../lib/authService";
@@ -42,21 +41,12 @@ export function AuthProvider({ children }) {
         const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
             // if (session?.user) {
                 loadUser()
-                
-            /*} else {
-                setUser(null)
-                setUserID(null)
-                setProfile(null)
-                setUsername(null)
-                setLoading(false)
-            }*/
         })
 
         return () => {
             authListener?.subscription?.unsubscribe()
         }
     }, [])
-
     return (
         <authContext.Provider value={{ loading, user, userID, username, profile }}>
             {children}

@@ -81,7 +81,8 @@ export async function updateClientRecord(clientId, clientData, userId) {
         name: clientData.clientName.trim(),
         client_type: clientTypes[clientData.clientType],
         email: clientData.email?.trim() || null,
-        responsible_name: clientData.responsibleName?.trim() || null
+        responsible_name: clientData.responsibleName?.trim() || null,
+        phone: clientData.clientPhone?.trim() || null
     };
 
     if (!updatedClient.name) {

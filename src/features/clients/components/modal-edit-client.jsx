@@ -3,7 +3,7 @@ import Button from '../../../components/ui/button/button'
 import Input from '../../../components/ui/input/input'
 import Field from '../../../components/ui/field/Field'
 import formStyles from '../../../components/layout/form/form.module.css'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { updateClientRecord } from '../../catalogs/services/client-service'
 
 function ModalEditClient({ client, userId, onClose, onUpdated }) {
@@ -11,15 +11,21 @@ function ModalEditClient({ client, userId, onClose, onUpdated }) {
         'Pessoa física': 'pessoa-fisica',
         'Pessoa jurídica': 'pessoa-juridica'
     }
+    const [clientName, setClientName] = useState('')
+    const [email, setEmail] = useState('')
+    const [clientType, setClientType] = useState('')
+    const [responsibleName, setResponsibleName] = useState('')
+    const [clientPhone, setClientPhone] = useState('')
 
-    const [clientName, setClientName] = useState(client.name)
-    const [email, setEmail] = useState(client.email || '')
-    const [clientType, setClientType] = useState(
-        clientTypes[client.client_type] || ''
-    )
-    const [responsibleName, setResponsibleName] = useState(
-        client.responsible_name || ''
-    )
+    useEffect(() => {
+        if (!client) return;
+
+        setClientName(client.name)
+        setEmail(client.email || '')
+        setClientType(clientTypes[client.client_type] || '')
+        setResponsibleName(client.responsible_name || '')
+        setClientPhone(client.phone || '')
+    }, [client])
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
@@ -37,7 +43,8 @@ function ModalEditClient({ client, userId, onClose, onUpdated }) {
                     clientName,
                     email,
                     clientType,
-                    responsibleName
+                    responsibleName,
+                    clientPhone
                 },
                 userId
             )
@@ -89,6 +96,14 @@ function ModalEditClient({ client, userId, onClose, onUpdated }) {
                         className="simpleInput"
                         value={email}
                         onChange={e => setEmail(e.target.value)}
+                    />
+
+                    <Input
+                        name='clientPhone'
+                        label='Telefone'
+                        className='simpleInput'
+                        value={clientPhone}
+                        onChange={e => setClientPhone(e.target.value)}
                     />
 
                     <Input

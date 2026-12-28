@@ -136,7 +136,6 @@ function NewProjectForm(){
                 clientId
             });
             alert('Projeto cadastrado com sucesso!');
-            console.log('opa')
             navigate('/home', { replace: true })
 
         } catch (error) {

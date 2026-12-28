@@ -28,8 +28,8 @@ function FormLogin(){
             setError(null)
             // Posso redirecionar ou salvar o usuário no estado global
         }
-        const loginRejected = () => {
-            ErrorHandling(resultSignIn.error.message)
+        const loginRejected = (error) => {
+            ErrorHandling(error.message)
 
         }
         e.preventDefault()
@@ -40,10 +40,10 @@ function FormLogin(){
         try {
             const resultSignIn = await signIn(email, password)
 
-            if (resultSignIn.error) loginRejected()
+            if (resultSignIn.error) loginRejected(resultSignIn.error)
             else loginAccepted()
         } catch (error) {
-            loginRejected()
+            loginRejected(error)
         } finally {
             setIsLoggingIn(false)
         }

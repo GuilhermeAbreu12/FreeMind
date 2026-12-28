@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import { useFeatures } from '../../catalogs/hooks/use-features'
 import { useTechnologies } from '../../catalogs/hooks/use-technologies'
@@ -6,7 +7,6 @@ import { useMaintenancePlans } from '../../catalogs/hooks/use-maintenance-plans'
 import { useProjectStatuses } from '../../catalogs/hooks/use-project-statuses'
 import { useProjectTypes } from '../../catalogs/hooks/use-project-types'
 import { useClients } from '../../catalogs/hooks/use-clients'
-
 import { authContext } from '../../../contexts/AuthContext'
 import { createProject } from '../services/project-service'
 import { createClientRecord } from '../../catalogs/services/client-service'
@@ -62,6 +62,7 @@ function NewProjectForm(){
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [selectedClient, setSelectedClient] = useState(null);
     const [clientMode, setClientMode] = useState('existing');
+    const navigate = useNavigate()
 
     const { features: availableFeatures } = useFeatures();
     const { technologies: availableTechnologies } = useTechnologies();
@@ -135,6 +136,8 @@ function NewProjectForm(){
                 clientId
             });
             alert('Projeto cadastrado com sucesso!');
+            console.log('opa')
+            navigate('/home', { replace: true })
 
         } catch (error) {
             alert(error.message || 'Não foi possível criar o projeto.');

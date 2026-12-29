@@ -59,7 +59,17 @@ function Agenda() {
         return cloneElement(children, {
             className: `${children.props.className} cell`,
             tabIndex: isTabbable ? 0 : null,
-            onKeyDown: (event) => handleDateKeyDown(event, value),
+
+            onClick: (event) => {
+                children.props.onClick?.(event)
+                handleDateSelect({ start: value })
+            },
+
+            onKeyDown: (event) => {
+                children.props.onKeyDown?.(event)
+                handleDateKeyDown(event, value)
+            },
+            
             children: (
                 <>
                     {children.props.children}
@@ -106,13 +116,13 @@ function Agenda() {
                 }}
             />
 
-            {isDateInfoOpen && (
+            {isDateInfoOpen &&
                 <EventModal
                     day={dayjs(selectedDay)}
                     events={selectedEvents}
                     onClose={handleEventClose}
                 />
-            )}
+            }
         </div>
     )
 }

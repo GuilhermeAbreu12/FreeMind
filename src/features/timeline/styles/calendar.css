@@ -49,3 +49,7 @@ div.rbc-toolbar .rbc-btn-group:last-child button:focus{
 div.rbc-toolbar .rbc-btn-group:last-child button.rbc-active{
     background-color: darkblue;
 }
+
+.rbc-month-view {
+    min-width: 292px;
+}

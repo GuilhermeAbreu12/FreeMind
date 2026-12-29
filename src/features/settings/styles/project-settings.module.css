@@ -226,7 +226,11 @@
     border: 1px solid #dbe3ed;
     font-size: 0.8rem;
 }
-.pricesTable th,
+.pricesTable th {
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
 .pricesTable td {
     overflow-wrap: anywhere;
     word-break: break-word;

@@ -15,7 +15,7 @@ const EventModal = ({day, events, onClose}) => {
                 <br />
                 <ul className={`${styles.ul} ${styles.eventsContainer}`}>
                 {events && 
-                    events.map((event) => (<>
+                    events.map((event) => (
                         <div key={event.Id} className={styles.eventCard}>
                             <p>{event.title}</p>
                             <div className={styles.eventInfoPeriod}>
@@ -26,7 +26,7 @@ const EventModal = ({day, events, onClose}) => {
                             </div>
                             <span><p className={styles.eventDescription}>{event.desc}</p></span>
                         </div>
-                    </>))
+                    ))
                 }
                 </ul>
             </div>

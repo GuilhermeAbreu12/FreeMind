@@ -74,7 +74,7 @@
 
 .projectsTable tbody tr {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 12px 8px;
   padding: 14px 10px;
   border: 1px solid #e2e8f0;
